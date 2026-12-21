@@ -2,28 +2,29 @@
 
 ## What this app is
 
-A mobile wishlist tracker for LEGO sets. Users add sets they want to buy,
-track price, piece count, theme, and an optional image. Future features
-include priority badges, retirement date alerts, store availability, and
-a profile/stats screen.
+A simple mobile wishlist for LEGO sets. Add the sets you want, with price,
+piece count, theme, picture, stores, retirement date and notes, and see
+them in one list with a running total.
+
+MVP goal: a first prototype that is nice to use and keeps your sets after
+the app closes. Later ideas (owned sets, store price lookups, alerts) are
+out of scope for the MVP.
 
 Built with: Expo SDK 57, Expo Router, React Native 0.86, TypeScript, Expo Go.
 
+Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
+
 ---
 
-## Current state (end of session 4)
+## Current state
 
-### New files / changes this session
-
-| File | Change |
-|------|--------|
-| `data/dummy.ts` | Added `stores?`, `retirementDate?`, `note?` to `LegoSet` type |
-| `app/(tabs)/add-item.tsx` | Added stores, retirement date, notes fields; wired to handleSubmit |
-| `components/ui/DatePicker.tsx` | New component — tappable input that opens modal date picker |
-| `app/_layout.tsx` | StatusBar fixed to `dark` for light theme |
-
-### New dependency
-- `react-native-modal-datetime-picker` — wraps the native picker in a proper modal with Done/Cancel buttons. Better UX than using `@react-native-community/datetimepicker` directly.
+| Area | State |
+|------|-------|
+| Home tab (`app/(tabs)/index.tsx`) | Wishlist of `SetCard`s, set count and total € |
+| Add tab (`app/(tabs)/add-item.tsx`) | Form with inline validation; clears after submit |
+| Storage | In memory only (React Context), starts with 3 sample sets |
+| Edit / delete | Not built yet |
+| Card | Shows image, name, number, theme, price, pieces. Not stores, date or notes yet |
 
 ### File structure
 
@@ -38,11 +39,12 @@ app/
 components/
   SetCard.tsx              — card with image, name/theme pill, price, piece count
   ui/
-    TextField.tsx          — labelled TextInput primitive
-    Button.tsx             — reusable TouchableOpacity button primitive
+    TextField.tsx          — labelled TextInput with optional error text
+    Button.tsx             — reusable TouchableOpacity button
+    DatePicker.tsx         — controlled date field that opens a modal picker
 
 constants/
-  theme.ts                 — all colour, spacing, radius, font size tokens
+  theme.ts                 — colour, spacing, radius, font size tokens
 
 context/
   SetsContext.tsx          — React Context + SetsProvider for shared set list
@@ -53,7 +55,7 @@ data/
 
 ---
 
-## Data shape (data/dummy.ts)
+## Data shape (`data/dummy.ts`)
 
 ```ts
 export type LegoSet = {
@@ -64,107 +66,46 @@ export type LegoSet = {
   price: number;
   pieceCount: number;
   imageUrl?: string;
+  stores?: string;
+  retirementDate?: string; // local date, yyyy-mm-dd
+  note?: string;
 };
 ```
 
 ---
 
-## Colour theme (constants/theme.ts)
+## Add Set form
 
-Indigo + orange punch accent on a soft periwinkle background:
+| Field | Required | Rule |
+|-------|----------|------|
+| Set Name | yes | not blank |
+| Set Number | yes | whole number |
+| Price (€) | yes | number ≥ 0, accepts `12.99` or `12,99` |
+| Theme | yes | not blank |
+| Piece Count | yes | whole number |
+| Image URL | no | |
+| Available Stores | no | free text |
+| Retire Date | no | date picker |
+| Notes | no | multi-line |
 
-- `backgroundDark`: `#F0F4FF` — page/screen background
-- `backgroundCard`: `#FFFFFF` — card and input surface
-- `accent`: `#5C6BC0` — indigo, active tabs, buttons, price text
-- `accentSecondary`: `#FF6B35` — orange, retiring soon
-- `textPrimary`: `#1A1D2E`
-- `textSecondary`: `#6B7280`
-- `border`: `#DDE3F0`
-- Priority: High `#F43F5E` ♦, Medium `#F59E0B` ■, Low `#06B6D4` ○
-
----
-
-## React Context (context/SetsContext.tsx)
-
-- `SetsContext` holds `{ sets: LegoSet[], addSet: (set: LegoSet) => void }`
-- `SetsProvider` wraps the whole app in `app/_layout.tsx`
-- Initialised with `DUMMY_SETS` from `data/dummy.ts`
-- Any screen reads context with `useContext(SetsContext)`
+- Errors show under each field after a failed submit.
+- Empty optional fields are saved as `undefined`.
+- `id` is `Date.now().toString()` until storage is added.
 
 ---
 
-## Component notes
+## Colour theme (`constants/theme.ts`)
 
-### SetCard props
-```ts
-type SetCardProps = {
-  name: string;
-  number: number;
-  theme: string;
-  price: number;
-  pieceCount: number;
-  imageUrl?: string;
-}
-```
-- Top section: 180px fixed height, image fills with `absoluteFillObject + resizeMode cover`
-- Name + subtitle sit in a semi-transparent grey pill (`rgba(240,240,240,0.88)`)
-- Bottom section: dark strip with price (gold) left, piece count (muted) right
-
-### TextField props
-```ts
-type TextFieldProps = {
-  label: string;
-  placeholder?: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  keyboardType?: KeyboardTypeOptions;
-  optional?: boolean;
-}
-```
-
-### Button props
-```ts
-type Props = {
-  label: string;
-  onPress?: () => void;
-}
-```
+Light theme: periwinkle background `#F0F4FF`, white cards, indigo accent
+`#5C6BC0`, orange secondary `#FF6B35`, text `#1A1D2E` / `#6B7280`,
+error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) exist but are
+not used yet.
 
 ---
 
-## Add Set form (add-item.tsx)
+## Dependencies worth knowing
 
-| Field | State | Type | Layout |
-|-------|-------|------|--------|
-| Set Name | `name` | string | full width |
-| Set Number | `number` | string | left half |
-| Price (€) | `price` | string | right half |
-| Theme | `theme` | string | left half |
-| Piece Count | `pieceCount` | string | right half |
-| Image URL | `imageUrl` | string | full width, optional |
-
-- All state is `string` (raw input), converted on submit
-- `handleSubmit` guards on `name`, `number`, `price` being non-empty
-- On submit: calls `context.addSet()`, shows `Alert`, clears all fields
-- `id` generated with `Date.now().toString()` until DB is added
-
----
-
-## What to work on next
-
-### Priority 1 — Form validation
-- Show inline error messages under fields when submit is attempted with missing/invalid values
-- Price and pieceCount should validate as valid numbers
-
-### Priority 2 — Database
-- Replace Context + dummy data with `expo-sqlite` + Drizzle ORM
-- Data currently lives in memory only — lost on app restart
-- **Important:** MySQL cannot be used with Expo Go directly. Options:
-  1. `expo-sqlite` — local on-device DB, simplest for a personal tracker
-  2. Supabase — if sync across devices is needed later
-- Recommend SQLite for v1, discuss with user at start of next session
-
-### Priority 3 — Remaining screens
-- Profile screen (stats: total sets, total value, total pieces, high priority count)
-- Priority badges on SetCard (High ♦ / Medium ■ / Low ○)
-- Retirement date field + "retiring soon" alerts
+- `react-native-modal-datetime-picker` — wraps the native date picker in a
+  modal with Done/Cancel.
+- `.npmrc` pins the public npm registry so the lockfile never points at a
+  work registry.
