@@ -9,9 +9,12 @@ type TextFieldProps = {
   keyboardType?: KeyboardTypeOptions;
   optional?: boolean;
   lineNo?: number;
+  error?: string;
 };
 
-export default function TextField({ label, placeholder, value,  onChangeText,  keyboardType = 'default',  optional = false, lineNo = 1 }: TextFieldProps) {
+export default function TextField({ label, placeholder, value,  onChangeText,  keyboardType = 'default',  optional = false, lineNo = 1, error }: TextFieldProps) {
+  const isMultiline = lineNo > 1;
+
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>
@@ -19,15 +22,16 @@ export default function TextField({ label, placeholder, value,  onChangeText,  k
         {optional && <Text style={styles.optional}> (optional)</Text>}
       </Text>
       <TextInput
-        multiline
+        multiline={isMultiline}
         numberOfLines={lineNo}
-        style={styles.input}
+        style={[styles.input, isMultiline && styles.inputMultiline, !!error && styles.inputError]}
         placeholder={placeholder}
         placeholderTextColor={Colors.textSecondary}
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
       />
+      {!!error && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
 }
@@ -55,5 +59,17 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 2,
     fontSize: FontSize.md,
     color: Colors.textPrimary,
+  },
+  inputMultiline: {
+    minHeight: 96,
+    textAlignVertical: 'top',
+  },
+  inputError: {
+    borderColor: Colors.error,
+  },
+  errorText: {
+    color: Colors.error,
+    fontSize: FontSize.xs,
+    marginTop: Spacing.xs,
   },
 });

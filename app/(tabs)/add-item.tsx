@@ -6,6 +6,15 @@ import { SetsContext } from '@/context/SetsContext';
 import { useContext, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+type FormErrors = Partial<Record<'name' | 'number' | 'price' | 'theme' | 'pieceCount', string>>;
+
+// Local yyyy-mm-dd. toISOString() uses UTC, which gives the day before in Irish summer time.
+const toDateString = (d: Date) => {
+  const month = (d.getMonth() + 1).toString().padStart(2, '0');
+  const day = d.getDate().toString().padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+};
+
 export default function AddItem() {
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
@@ -17,22 +26,41 @@ export default function AddItem() {
   const [retireDate, setRetireDate] = useState<Date | null>(null);
   const [note, setNote] = useState('');
 
+  const [errors, setErrors] = useState<FormErrors>({});
+
   const context = useContext(SetsContext);
 
+  const isWholeNumber = (text: string) => /^\d+$/.test(text.trim());
+  // Accept "12,99" as well as "12.99"
+  const toPrice = (text: string) => Number(text.trim().replace(',', '.'));
+
+  const validate = (): FormErrors => {
+    const found: FormErrors = {};
+    if (!name.trim()) found.name = 'Enter a set name';
+    if (!isWholeNumber(number)) found.number = 'Enter a set number, e.g. 10307';
+    const priceValue = toPrice(price);
+    if (!price.trim() || Number.isNaN(priceValue) || priceValue < 0) found.price = 'Enter a price, e.g. 99.99';
+    if (!theme.trim()) found.theme = 'Enter a theme';
+    if (!isWholeNumber(pieceCount)) found.pieceCount = 'Enter a piece count';
+    return found;
+  };
+
   const handleSubmit = () => {
-    if (!name || !number || !price) return;
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
     context?.addSet({
       id: Date.now().toString(),
-      name,
+      name: name.trim(),
       number: parseInt(number, 10),
-      theme,
-      price: parseFloat(price),
+      theme: theme.trim(),
+      price: toPrice(price),
       pieceCount: parseInt(pieceCount, 10),
-      imageUrl: imageUrl || undefined,
-      stores,
-      retirementDate: retireDate ? retireDate.toISOString().split('T')[0] : undefined,
-      note,
+      imageUrl: imageUrl.trim() || undefined,
+      stores: stores.trim() || undefined,
+      retirementDate: retireDate ? toDateString(retireDate) : undefined,
+      note: note.trim() || undefined,
     });
 
     Alert.alert('Success', 'Set added to your wishlist!');
@@ -42,9 +70,9 @@ export default function AddItem() {
     setPrice('');
     setPieceCount('');
     setImageUrl('');
-    setStores('')
+    setStores('');
     setRetireDate(null);
-    setNote('')
+    setNote('');
   };
 
   return (
@@ -57,6 +85,7 @@ export default function AddItem() {
         placeholder="e.g. Eiffel Tower"
         value={name}
         onChangeText={setName}
+        error={errors.name}
       />
 
       {/* Set Number + Price — side by side */}
@@ -67,6 +96,7 @@ export default function AddItem() {
             placeholder="e.g. 10307"
             value={number}
             onChangeText={setNumber}
+            error={errors.number}
             keyboardType="numeric"
           />
         </View>
@@ -77,6 +107,7 @@ export default function AddItem() {
             placeholder="0.00"
             value={price}
             onChangeText={setPrice}
+            error={errors.price}
             keyboardType="decimal-pad"
           />
         </View>
@@ -90,6 +121,7 @@ export default function AddItem() {
             placeholder="e.g. Icons"
             value={theme}
             onChangeText={setTheme}
+            error={errors.theme}
           />
         </View>
         <View style={styles.rowSpacer} />
@@ -99,6 +131,7 @@ export default function AddItem() {
             placeholder="e.g. 10001"
             value={pieceCount}
             onChangeText={setPieceCount}
+            error={errors.pieceCount}
             keyboardType="numeric"
           />
         </View>
@@ -127,7 +160,8 @@ export default function AddItem() {
         <View style={styles.rowSpacer} />
         <View style={styles.rowHalf}>
           <DatePicker 
-            label='Retire Date' 
+            label='Retire Date'
+            value={retireDate}
             onChange={setRetireDate}
             optional={true} />
         </View>

@@ -25,6 +25,9 @@ export const Colors = {
   retiring: '#FF6B35',
   retiringBackground: 'rgba(255, 107, 53, 0.12)',
 
+  // Form errors
+  error: '#DC2626',
+
   // Border / divider
   border: '#DDE3F0',
 } as const;
