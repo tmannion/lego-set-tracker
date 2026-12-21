@@ -1,19 +1,30 @@
-import { createContext, useContext, useState } from 'react';
-import { DUMMY_SETS } from '@/data/dummy';
+import { insertSet, loadSets } from '@/lib/storage';
 import { LegoSet, NewLegoSet } from '@/types/LegoSet';
+import { useSQLiteContext } from 'expo-sqlite';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 
 type SetsContextType = {
   sets: LegoSet[];
-  addSet: (set: NewLegoSet) => void;
+  addSet: (set: NewLegoSet) => Promise<void>;
 };
 
 const SetsContext = createContext<SetsContextType | null>(null);
 
 export function SetsProvider({ children }: { children: React.ReactNode }) {
-  const [sets, setSets] = useState<LegoSet[]>(DUMMY_SETS);
+  const db = useSQLiteContext();
+  const [sets, setSets] = useState<LegoSet[]>([]);
 
-  const addSet = (set: NewLegoSet) => {
-    setSets((prev) => [...prev, { ...set, id: Date.now().toString() }]);
+  useEffect(() => {
+    loadSets(db)
+      .then(setSets)
+      .catch((error) => Alert.alert('Could not load your sets', String(error)));
+  }, [db]);
+
+  const addSet = async (set: NewLegoSet) => {
+    const saved: LegoSet = { ...set, id: Date.now().toString() };
+    await insertSet(db, saved);
+    setSets((prev) => [...prev, saved]);
   };
 
   return (
