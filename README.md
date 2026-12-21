@@ -3,7 +3,7 @@
 A simple mobile app to keep a wishlist of LEGO sets: name, number, theme,
 price, piece count, picture, stores, retirement date and notes.
 
-Built with Expo SDK 57, Expo Router, React Native 0.86 and TypeScript.
+Built with Expo SDK 58, Expo Router, React Native 0.88 and TypeScript.
 Runs in **Expo Go**.
 
 ## Run it on a Mac

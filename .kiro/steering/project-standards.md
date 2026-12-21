@@ -2,12 +2,12 @@
 
 ## Platform & Runtime
 
-- **Expo SDK 57**, React Native 0.86, React 19.2, TypeScript.
+- **Expo SDK 58**, React Native 0.88, React 19.3, TypeScript.
 - Target: **Expo Go** — do not use bare workflow features, native modules that
   require `expo prebuild`, or anything incompatible with Expo Go.
-- Always check the Expo v57 docs at https://docs.expo.dev/versions/v57.0.0/
+- Always check the Expo v58 docs at https://docs.expo.dev/versions/v58.0.0/
   before using any Expo API.
-- Add Expo packages with `npx expo install <pkg>` so versions match SDK 57.
+- Add Expo packages with `npx expo install <pkg>` so versions match SDK 58.
 - Installs use the public npm registry (pinned in `.npmrc`).
 
 ## Navigation
