@@ -1,15 +1,4 @@
-export type LegoSet = {
-  id: string;
-  name: string;
-  number: number;
-  theme: string;
-  price: number;
-  pieceCount: number;
-  imageUrl?: string;
-  stores?: string;
-  retirementDate?: string;
-  note?: string;
-};
+import { LegoSet } from '@/types/LegoSet';
 
 export const DUMMY_SETS: LegoSet[] = [
   {

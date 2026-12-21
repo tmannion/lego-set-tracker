@@ -1,21 +1,21 @@
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { LegoSet } from '@/types/LegoSet';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type SetCardProps = {
-  name: string;
-  number: number;
-  theme: string;
-  price: number;
-  pieceCount: number;
-  imageUrl?: string;
+  set: LegoSet;
+  onPress?: () => void;
 };
 
-export default function SetCard({ name, number, theme, price, pieceCount, imageUrl }: SetCardProps) {
+export default function SetCard({ set, onPress }: SetCardProps) {
+  const { name, number, theme, price, pieceCount, imageUrl } = set;
+
   return (
-    <View style={styles.cardContainer}>
+    <Pressable style={styles.cardContainer} onPress={onPress} disabled={!onPress}>
       {/* Top section — image with name + subtitle overlaid */}
       <View style={styles.topSection}>
-        {imageUrl && <Image source={{ uri: imageUrl }} style={styles.image} />}
+        {imageUrl && <Image source={{ uri: imageUrl }} style={styles.image} contentFit="cover" transition={200} />}
         <View style={styles.textPill}>
           <Text style={styles.setName}>{name}</Text>
           <Text style={styles.numberAndTheme}>#{number} · {theme}</Text>
@@ -27,7 +27,7 @@ export default function SetCard({ name, number, theme, price, pieceCount, imageU
         <Text style={styles.price}>€{price.toFixed(2)}</Text>
         <Text style={styles.pieceCount}>{pieceCount.toLocaleString()} pcs</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.border,
-    shadowColor: '#5C6BC0',
+    shadowColor: Colors.accent,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.10,
     shadowRadius: 12,
@@ -87,6 +87,5 @@ const styles = StyleSheet.create({
   },
   image: {
     ...StyleSheet.absoluteFill,
-    resizeMode: 'cover',
   },
 });
