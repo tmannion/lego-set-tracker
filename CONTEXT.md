@@ -22,7 +22,7 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 |------|-------|
 | Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
-| Storage | In memory only (React Context), starts with 3 sample sets |
+| Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit / delete | Not built yet |
 | Card | Shows image, name, number, theme, price, pieces. Not stores, date or notes yet |
 
@@ -46,8 +46,9 @@ components/
     DatePicker.tsx         — controlled date field with modal picker
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
-context/SetsContext.tsx    — SetsProvider + useSets() hook
-data/dummy.ts              — DUMMY_SETS sample data
+context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
+data/dummy.ts              — DUMMY_SETS sample data (no longer used; removed in #19)
+lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet()
 lib/validateSet.ts         — form values, validation, form → set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
 ```
@@ -89,7 +90,7 @@ export type LegoSet = {
 
 - Errors show under each field after a failed submit.
 - Empty optional fields are saved as `undefined`.
-- `id` is set by `addSet` with `Date.now().toString()` until storage is added.
+- `id` is set by `addSet` with `Date.now().toString()`.
 
 ---
 
