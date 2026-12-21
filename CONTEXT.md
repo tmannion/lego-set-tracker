@@ -10,7 +10,7 @@ MVP goal: a first prototype that is nice to use and keeps your sets after
 the app closes. Later ideas (owned sets, store price lookups, alerts) are
 out of scope for the MVP.
 
-Built with: Expo SDK 57, Expo Router, React Native 0.86, TypeScript, Expo Go.
+Built with: Expo SDK 58, Expo Router, React Native 0.88, TypeScript, Expo Go.
 
 Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 
