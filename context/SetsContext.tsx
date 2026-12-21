@@ -1,19 +1,19 @@
-import { createContext } from 'react';
-import { LegoSet, DUMMY_SETS } from '@/data/dummy';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
+import { DUMMY_SETS } from '@/data/dummy';
+import { LegoSet, NewLegoSet } from '@/types/LegoSet';
 
 type SetsContextType = {
   sets: LegoSet[];
-  addSet: (set: LegoSet) => void;
+  addSet: (set: NewLegoSet) => void;
 };
 
-export const SetsContext = createContext<SetsContextType | null>(null);
+const SetsContext = createContext<SetsContextType | null>(null);
 
 export function SetsProvider({ children }: { children: React.ReactNode }) {
   const [sets, setSets] = useState<LegoSet[]>(DUMMY_SETS);
 
-  const addSet = (set: LegoSet) => {
-    setSets((prev) => [...prev, set]);
+  const addSet = (set: NewLegoSet) => {
+    setSets((prev) => [...prev, { ...set, id: Date.now().toString() }]);
   };
 
   return (
@@ -21,4 +21,10 @@ export function SetsProvider({ children }: { children: React.ReactNode }) {
       {children}
     </SetsContext.Provider>
   );
+}
+
+export function useSets(): SetsContextType {
+  const context = useContext(SetsContext);
+  if (!context) throw new Error('useSets must be used inside SetsProvider');
+  return context;
 }

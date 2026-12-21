@@ -1,36 +1,26 @@
 import SetCard from '@/components/SetCard';
 import { Colors, FontSize, Spacing } from '@/constants/theme';
-import { SetsContext } from '@/context/SetsContext';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useContext } from 'react';
+import { useSets } from '@/context/SetsContext';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
-export default function Index() {
-  const context = useContext(SetsContext);
-  const sets = context?.sets ?? [];
+export default function Wishlist() {
+  const { sets } = useSets();
 
   const totalPrice = sets.reduce((sum, set) => sum + set.price, 0);
 
   return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.list}>
-        <Text style={styles.title}>Wishlist</Text>
+    <FlatList
+      style={styles.container}
+      contentContainerStyle={styles.list}
+      data={sets}
+      keyExtractor={(set) => set.id}
+      renderItem={({ item }) => <SetCard set={item} />}
+      ListHeaderComponent={
         <Text style={styles.subtitle}>
           {sets.length} sets · €{totalPrice.toFixed(2)}
         </Text>
-
-        {sets.map((set) => (
-          <SetCard
-            key={set.id}
-            name={set.name}
-            number={set.number}
-            theme={set.theme}
-            price={set.price}
-            pieceCount={set.pieceCount}
-            imageUrl={set.imageUrl}
-          />
-        ))}
-      </ScrollView>
-    </View>
+      }
+    />
   );
 }
 
@@ -40,18 +30,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.backgroundDark,
   },
   list: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.md,
-  },
-  title: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.xl,
-    fontWeight: 'bold',
-    marginBottom: Spacing.xs,
+    padding: Spacing.md,
   },
   subtitle: {
     color: Colors.textSecondary,
     fontSize: FontSize.sm,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
 });

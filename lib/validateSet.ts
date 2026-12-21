@@ -1,0 +1,64 @@
+import { NewLegoSet } from '@/types/LegoSet';
+
+/** Raw text from the set form, before it is turned into a set. */
+export type SetFormValues = {
+  name: string;
+  number: string;
+  theme: string;
+  price: string;
+  pieceCount: string;
+  imageUrl: string;
+  stores: string;
+  retireDate: Date | null;
+  note: string;
+};
+
+export type SetFormErrors = Partial<Record<'name' | 'number' | 'price' | 'theme' | 'pieceCount', string>>;
+
+export const EMPTY_SET_FORM: SetFormValues = {
+  name: '',
+  number: '',
+  theme: '',
+  price: '',
+  pieceCount: '',
+  imageUrl: '',
+  stores: '',
+  retireDate: null,
+  note: '',
+};
+
+const isWholeNumber = (text: string) => /^\d+$/.test(text.trim());
+
+// Accept "12,99" as well as "12.99"
+const toPrice = (text: string) => Number(text.trim().replace(',', '.'));
+
+// Local yyyy-mm-dd. toISOString() uses UTC, which gives the day before in Irish summer time.
+const toDateString = (d: Date) => {
+  const month = (d.getMonth() + 1).toString().padStart(2, '0');
+  const day = d.getDate().toString().padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+};
+
+export const validateSet = (values: SetFormValues): SetFormErrors => {
+  const errors: SetFormErrors = {};
+  if (!values.name.trim()) errors.name = 'Enter a set name';
+  if (!isWholeNumber(values.number)) errors.number = 'Enter a set number, e.g. 10307';
+  const price = toPrice(values.price);
+  if (!values.price.trim() || Number.isNaN(price) || price < 0) errors.price = 'Enter a price, e.g. 99.99';
+  if (!values.theme.trim()) errors.theme = 'Enter a theme';
+  if (!isWholeNumber(values.pieceCount)) errors.pieceCount = 'Enter a piece count';
+  return errors;
+};
+
+/** Turn valid form values into a set. Call validateSet first. */
+export const toNewSet = (values: SetFormValues): NewLegoSet => ({
+  name: values.name.trim(),
+  number: parseInt(values.number, 10),
+  theme: values.theme.trim(),
+  price: toPrice(values.price),
+  pieceCount: parseInt(values.pieceCount, 10),
+  imageUrl: values.imageUrl.trim() || undefined,
+  stores: values.stores.trim() || undefined,
+  retirementDate: values.retireDate ? toDateString(values.retireDate) : undefined,
+  note: values.note.trim() || undefined,
+});

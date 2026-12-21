@@ -20,8 +20,8 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 
 | Area | State |
 |------|-------|
-| Home tab (`app/(tabs)/index.tsx`) | Wishlist of `SetCard`s, set count and total € |
-| Add tab (`app/(tabs)/add-item.tsx`) | Form with inline validation; clears after submit |
+| Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header |
+| Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Storage | In memory only (React Context), starts with 3 sample sets |
 | Edit / delete | Not built yet |
 | Card | Shows image, name, number, theme, price, pieces. Not stores, date or notes yet |
@@ -30,32 +30,31 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 
 ```
 app/
-  _layout.tsx              — root layout, wraps everything in SetsProvider
+  _layout.tsx              — root Stack, wraps everything in SetsProvider
   (tabs)/
-    _layout.tsx            — tab bar, uses theme tokens
-    index.tsx              — Wishlist screen, reads from SetsContext
-    add-item.tsx           — Add Set form, writes to SetsContext
+    _layout.tsx            — tabs (bar hidden while there is one tab); header + button
+    index.tsx              — Wishlist (FlatList of SetCards)
+  set/
+    new.tsx                — Add a Set modal, uses SetForm, closes on save
 
 components/
-  SetCard.tsx              — card with image, name/theme pill, price, piece count
+  SetCard.tsx              — card: image (expo-image), name/theme pill, price, pieces
+  SetForm.tsx              — the set form (Add now, Edit later)
   ui/
     TextField.tsx          — labelled TextInput with optional error text
-    Button.tsx             — reusable TouchableOpacity button
-    DatePicker.tsx         — controlled date field that opens a modal picker
+    Button.tsx             — reusable button
+    DatePicker.tsx         — controlled date field with modal picker
 
-constants/
-  theme.ts                 — colour, spacing, radius, font size tokens
-
-context/
-  SetsContext.tsx          — React Context + SetsProvider for shared set list
-
-data/
-  dummy.ts                 — LegoSet type + DUMMY_SETS initial data
+constants/theme.ts         — colour, spacing, radius, font size tokens
+context/SetsContext.tsx    — SetsProvider + useSets() hook
+data/dummy.ts              — DUMMY_SETS sample data
+lib/validateSet.ts         — form values, validation, form → set
+types/LegoSet.ts           — LegoSet / NewLegoSet types
 ```
 
 ---
 
-## Data shape (`data/dummy.ts`)
+## Data shape (`types/LegoSet.ts`)
 
 ```ts
 export type LegoSet = {
@@ -90,7 +89,7 @@ export type LegoSet = {
 
 - Errors show under each field after a failed submit.
 - Empty optional fields are saved as `undefined`.
-- `id` is `Date.now().toString()` until storage is added.
+- `id` is set by `addSet` with `Date.now().toString()` until storage is added.
 
 ---
 
