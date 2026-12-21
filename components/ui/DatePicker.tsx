@@ -5,12 +5,12 @@ import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 
 type DatePickerProps = {
   label: string;
+  value: Date | null;
   onChange: (date: Date) => void;
   optional?: boolean;
 };
 
-export default function DatePicker({ label, onChange, optional = false }: DatePickerProps) {
-  const [date, setDate] = useState<Date | null>(null);
+export default function DatePicker({ label, value, onChange, optional = false }: DatePickerProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   const formatDate = (d: Date) => {
@@ -21,7 +21,6 @@ export default function DatePicker({ label, onChange, optional = false }: DatePi
   };
 
   const handleConfirm = (selectedDate: Date) => {
-    setDate(selectedDate);
     onChange(selectedDate);
     setIsVisible(false);
   };
@@ -33,8 +32,8 @@ export default function DatePicker({ label, onChange, optional = false }: DatePi
         {optional && <Text style={styles.optional}> (optional)</Text>}
       </Text>
       <TouchableOpacity style={styles.input} onPress={() => setIsVisible(true)}>
-        <Text style={[styles.inputText, !date && styles.placeholder]}>
-          {date ? formatDate(date) : 'dd/mm/yyyy'}
+        <Text style={[styles.inputText, !value && styles.placeholder]}>
+          {value ? formatDate(value) : 'dd/mm/yyyy'}
         </Text>
       </TouchableOpacity>
       <DateTimePickerModal
@@ -42,7 +41,7 @@ export default function DatePicker({ label, onChange, optional = false }: DatePi
         mode="date"
         onConfirm={handleConfirm}
         onCancel={() => setIsVisible(false)}
-        date={date || new Date()}
+        date={value || new Date()}
       />
     </View>
   );

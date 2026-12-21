@@ -5,12 +5,14 @@
 - **Expo SDK 57**, React Native 0.86, React 19.2, TypeScript.
 - Target: **Expo Go** — do not use bare workflow features, native modules that
   require `expo prebuild`, or anything incompatible with Expo Go.
-- Always check the Expo v54 docs at https://docs.expo.dev/versions/v54.0.0/
+- Always check the Expo v57 docs at https://docs.expo.dev/versions/v57.0.0/
   before using any Expo API.
+- Add Expo packages with `npx expo install <pkg>` so versions match SDK 57.
+- Installs use the public npm registry (pinned in `.npmrc`).
 
 ## Navigation
 
-- Use **Expo Router v6** file-based routing exclusively. No manual
+- Use **Expo Router** file-based routing exclusively. No manual
   `NavigationContainer` or React Navigation wiring.
 - Tab routes live in `app/(tabs)/`. New top-level screens go in `app/`.
 - Link between screens with `<Link>` or `router.push()` from `expo-router`.
@@ -22,15 +24,16 @@
 - All color, spacing, font-size, and border-radius tokens live in
   `constants/theme.ts`. Do not hardcode raw hex strings or magic numbers
   in component files — import from theme.
-- Dark navy background (`#1a1f2e` / `#151a27`), gold/yellow accents
-  (`#ffd33d`), white body text. Priority badge colors are paired with a
-  text label so they are not hue-only (accessibility — user has
-  red-green colorblindness).
+- Light theme: soft periwinkle background (`#F0F4FF`), white cards,
+  indigo accent (`#5C6BC0`), orange secondary accent (`#FF6B35`), dark
+  text (`#1A1D2E`).
+- Status colors are always paired with a text label or shape so they are
+  not hue-only (accessibility — user has red-green colorblindness).
 
 ## Component Architecture
 
-- `components/ui/` — dumb, reusable primitives: `Badge`, `Chip`,
-  `TextField`, `Button`, `PrioritySelector`, `StoreChipGroup`, etc.
+- `components/ui/` — dumb, reusable primitives (`TextField`, `Button`,
+  `DatePicker`, later `Badge`, `Chip`, etc.).
 - `components/` — composed, app-specific components built from the
   primitives: `SetCard`.
 - Each component gets its own file. No barrel `index.ts` re-exports
@@ -40,24 +43,18 @@
 
 ## Data Layer
 
-- **v1 is UI-only** — all data is hardcoded or held in local `useState`.
-  Do not wire up SQLite/Drizzle until the visual layer is complete.
-- When the database layer is added it will use **`expo-sqlite`** +
-  **Drizzle ORM** (not Prisma — Prisma requires a Node server runtime).
+- Today sets are held in React Context (`context/SetsContext.tsx`) and
+  are lost when the app restarts.
+- On-device storage will use **`expo-sqlite`** (Expo Go compatible).
+  Not Prisma (needs a Node server) and not MySQL (cannot run in Expo Go).
 
-## Teaching & Pair-Programming Style
+## Working Style
 
-- This is the user's first React Native app. Work **line by line**,
-  Socratic style.
-- Ask one small, concrete question at a time. The user writes the code.
-- Give a short correction/confirmation and explain *why* if they got
-  something wrong, then move to the next single step.
-- Do **not** drop complete files or multi-component scaffolds in one go —
-  this was explicitly rejected as unhelpful.
-- Occasionally do a quick comprehension check ("do you know *why* this
-  works?") rather than assuming understanding from a correct answer.
-- It is fine (and good) when the user's answer is more complete than
-  what was asked — acknowledge it, but keep the next step small.
+- **Vibe coding.** The goal is a simple, nice-to-use prototype. Build
+  features directly: write the code, run the checks, explain briefly what
+  changed. No line-by-line teaching.
+- Keep changes small and focused on one task (one GitHub issue).
+- Before committing, run `npx tsc --noEmit` and `npm run lint`.
 
 ## Code Quality
 

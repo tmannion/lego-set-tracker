@@ -1,50 +1,47 @@
-# Welcome to your Expo app 👋
+# LEGO Set Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A simple mobile app to keep a wishlist of LEGO sets: name, number, theme,
+price, piece count, picture, stores, retirement date and notes.
 
-## Get started
+Built with Expo SDK 57, Expo Router, React Native 0.86 and TypeScript.
+Runs in **Expo Go**.
 
-1. Install dependencies
+## Run it on a Mac
 
-   ```bash
-   npm install
-   ```
+You need:
 
-2. Start the app
+- **Node.js 20+** and npm (`node --version`)
+- **Expo Go** on your phone (App Store / Play Store), on the same Wi-Fi as the Mac
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Then:
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with the iPhone camera (or the Expo Go app on Android).
+If the phone cannot reach the Mac (work VPN, guest Wi-Fi), use
+`npx expo start --tunnel`.
 
-## Learn more
+Optional, to run on the Mac itself:
 
-To learn more about developing your project with Expo, look at the following resources:
+- **iOS Simulator:** install Xcode from the App Store, run
+  `sudo xcode-select -s /Applications/Xcode.app`, open Xcode once, then press `i`
+  in the Expo terminal.
+- **Android emulator:** install Android Studio with an emulator, then press `a`.
+- **Web:** press `w` (quick look only; the date picker is native-only).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Checks
 
-## Join the community
+```bash
+npx tsc --noEmit   # type check
+npm run lint       # lint
+npx expo-doctor    # Expo version / config check
+```
 
-Join our community of developers creating universal apps.
+## Project docs
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `CONTEXT.md` — current state of the app
+- `.kiro/steering/project-standards.md` — coding rules
+- Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues)
