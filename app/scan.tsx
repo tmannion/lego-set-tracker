@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     right: Spacing.xl,
     height: 160,
     borderWidth: 3,
-    borderColor: Colors.backgroundCard,
+    borderColor: Colors.onAccent,
     borderRadius: Radius.lg,
   },
   panel: {

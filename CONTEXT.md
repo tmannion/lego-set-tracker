@@ -52,6 +52,8 @@ app/
 components/
   BrickCard.tsx            — Home card: LEGO-brick stripe, totals, up to 4 set pictures
   SetList.tsx              — list for one status: search, sort chips, cards, count + total, empty message
+  SetTile.tsx              — small grid card (brick top, picture, name, price)
+  SwipeableSetCard.tsx     — SetCard with swipe actions: Owned / Wishlist, Delete
   SetCard.tsx              — card: brick top (yellow Wishlist / blue Owned), whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
@@ -68,13 +70,14 @@ components/
 
 constants/priority.ts      — PRIORITIES: symbol, label, colour
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
-constants/theme.ts         — colour, spacing, radius, font size tokens
+constants/theme.ts         — colour (light + dark palette, picked at app start), spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
 lib/gemini.ts              — summarizeReviews() via Gemini generateContent
 lib/reviewSummary.ts       — getReviewSummary(): reviews → Gemini → text for Notes
 lib/retirement.ts          — getRetirementStatus(): soon = within RETIRING_SOON_DAYS (90)
 lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
+lib/shareWishlist.ts       — wishlist as text for the Share sheet
 lib/sortSets.ts            — searchSets(), sortSets(): Added / Price / Name / Retiring / Priority
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set

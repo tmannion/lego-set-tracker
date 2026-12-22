@@ -121,7 +121,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}
               >
-                {isSelected && <Ionicons name="checkmark" size={16} color={Colors.backgroundCard} />}
+                {isSelected && <Ionicons name="checkmark" size={16} color={Colors.onAccent} />}
                 <Text style={[styles.statusText, isSelected && styles.statusTextSelected]}>
                   {status === 'wanted' ? 'Wishlist' : 'Owned'}
                 </Text>
@@ -154,7 +154,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
             accessibilityLabel="Look up set details"
           >
             {isLookingUp ? (
-              <ActivityIndicator color={Colors.backgroundCard} />
+              <ActivityIndicator color={Colors.onAccent} />
             ) : (
               <Text style={styles.lookupButtonText}>Look up</Text>
             )}
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   lookupButtonText: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontSize: FontSize.md,
     fontWeight: 'bold',
   },
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   statusTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
   },
   summaryButton: {
     alignSelf: 'flex-start',

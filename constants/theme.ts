@@ -1,4 +1,6 @@
-export const Colors = {
+import { Appearance } from 'react-native';
+
+const LightColors = {
   // Backgrounds
   backgroundDark: '#F0F4FF',
   backgroundCard: '#FFFFFF',
@@ -40,9 +42,40 @@ export const Colors = {
   // Form errors
   error: '#DC2626',
 
+  // Text and icons on accent / coloured buttons (white in both modes)
+  onAccent: '#FFFFFF',
+  // Behind set pictures: stays white in dark mode, because product photos have white backgrounds
+  pictureBackground: '#FFFFFF',
+
   // Border / divider
   border: '#DDE3F0',
-} as const;
+};
+
+// Dark mode: same keys, darker surfaces and lighter text. Brick, priority and retiring colours stay the same.
+const DarkColors: Palette = {
+  ...LightColors,
+  backgroundDark: '#11131C',
+  backgroundCard: '#1C2030',
+  backgroundInput: '#232838',
+  textPrimary: '#EEF0F8',
+  textSecondary: '#A0A6B8',
+  textPrice: '#9FA8F0',
+  accent: '#7C8BE8',
+  retiringBackground: 'rgba(255, 107, 53, 0.18)',
+  placeholderBackground: '#262B3D',
+  placeholderBrick: '#4A5375',
+  error: '#F87171',
+  border: '#2E3447',
+};
+
+type Palette = { [K in keyof typeof LightColors]: string };
+
+export const isDarkMode = Appearance.getColorScheme() === 'dark';
+
+// Picked once when the app starts (styles are built from these at load), so a change of the
+// phone's light/dark setting shows after the app is reopened.
+export const Colors: Palette = isDarkMode ? DarkColors : LightColors;
+
 
 export const Spacing = {
   xs: 4,

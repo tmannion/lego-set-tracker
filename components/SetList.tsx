@@ -109,7 +109,7 @@ export default function SetList({ status, sort }: SetListProps) {
                       accessibilityRole="radio"
                       accessibilityState={{ selected: isSelected }}
                     >
-                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.backgroundCard} />}
+                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.onAccent} />}
                       <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{name ?? 'All'}</Text>
                     </Pressable>
                   );
@@ -134,7 +134,7 @@ export default function SetList({ status, sort }: SetListProps) {
                       accessibilityRole="radio"
                       accessibilityState={{ selected: isSelected }}
                     >
-                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.backgroundCard} />}
+                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.onAccent} />}
                       <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{SORT_LABELS[key]}</Text>
                     </Pressable>
                   );
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
   },
   sortTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontWeight: '600',
   },
   noMatch: {

@@ -46,7 +46,7 @@ export default function StoreChipGroup({ label, options, value, onChange, option
               accessibilityRole="checkbox"
               accessibilityState={{ checked: isSelected }}
             >
-              {isSelected && <Ionicons name="checkmark" size={14} color={Colors.backgroundCard} />}
+              {isSelected && <Ionicons name="checkmark" size={14} color={Colors.onAccent} />}
               <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>{store}</Text>
             </Pressable>
           );
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
   },
   chipTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontWeight: '600',
   },
   otherInput: {

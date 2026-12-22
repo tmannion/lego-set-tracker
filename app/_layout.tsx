@@ -27,7 +27,7 @@ export default function RootLayout() {
             <Stack.Screen name="set/[id]" options={{ title: '', headerBackTitle: 'Wishlist' }} />
             <Stack.Screen name="set/[id]/edit" options={{ title: 'Edit Set', presentation: 'modal' }} />
           </Stack>
-          <StatusBar style="dark" />
+          <StatusBar style="auto" />
         </SetsProvider>
       </SQLiteProvider>
     </GestureHandlerRootView>

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   buttonText: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontSize: FontSize.md,
     fontWeight: 'bold',
   },

@@ -51,11 +51,11 @@ export default function SwipeableSetCard({ set, onPress }: SwipeableSetCardProps
       renderRightActions={(_progress, _translation, swipe) => (
         <View style={styles.actions}>
           <Pressable style={[styles.action, styles.ownedAction]} onPress={() => toggleOwned(swipe)}>
-            <Ionicons name={isOwned ? 'heart' : 'checkmark-circle'} size={24} color={Colors.backgroundCard} />
+            <Ionicons name={isOwned ? 'heart' : 'checkmark-circle'} size={24} color={Colors.onAccent} />
             <Text style={styles.actionText}>{isOwned ? 'Wishlist' : 'Owned'}</Text>
           </Pressable>
           <Pressable style={[styles.action, styles.deleteAction]} onPress={() => confirmDelete(swipe)}>
-            <Ionicons name="trash" size={24} color={Colors.backgroundCard} />
+            <Ionicons name="trash" size={24} color={Colors.onAccent} />
             <Text style={styles.actionText}>Delete</Text>
           </Pressable>
         </View>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.error,
   },
   actionText: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontSize: FontSize.sm,
     fontWeight: 'bold',
   },

@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   imageSection: {
     height: 180,
     padding: Spacing.sm,
-    backgroundColor: Colors.backgroundCard,
+    backgroundColor: Colors.pictureBackground,
   },
   badgeCorner: {
     position: 'absolute',

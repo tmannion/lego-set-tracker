@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   imageBox: {
     height: 240,
-    backgroundColor: Colors.backgroundCard,
+    backgroundColor: Colors.pictureBackground,
     borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: Colors.border,

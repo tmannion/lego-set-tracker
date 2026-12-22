@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.border,
-    backgroundColor: Colors.backgroundCard,
+    backgroundColor: Colors.pictureBackground,
     overflow: 'hidden',
   },
   pictureImage: {

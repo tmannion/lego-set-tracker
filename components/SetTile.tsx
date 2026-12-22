@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
   },
   picture: {
     aspectRatio: 1,
+    backgroundColor: Colors.pictureBackground,
     margin: Spacing.sm,
     borderRadius: Radius.md,
     overflow: 'hidden',
