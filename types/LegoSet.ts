@@ -1,5 +1,9 @@
+/** Wishlist sets are "wanted"; sets you have are "owned". */
+export type SetStatus = 'wanted' | 'owned';
+
 export type LegoSet = {
   id: string;
+  status: SetStatus;
   name: string;
   number: number;
   theme: string;

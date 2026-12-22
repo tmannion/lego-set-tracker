@@ -3,6 +3,7 @@ import DatePicker from '@/components/ui/DatePicker';
 import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
 import { getReviewSummary, getReviewSummaryForNumber } from '@/lib/reviewSummary';
@@ -107,6 +108,27 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
       >
+        {/* Wishlist or Owned */}
+        <View style={styles.statusRow}>
+          {(['wanted', 'owned'] as const).map((status) => {
+            const isSelected = values.status === status;
+            return (
+              <Pressable
+                key={status}
+                style={[styles.statusOption, isSelected && styles.statusOptionSelected]}
+                onPress={() => update('status')(status)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected }}
+              >
+                {isSelected && <Ionicons name="checkmark" size={16} color={Colors.backgroundCard} />}
+                <Text style={[styles.statusText, isSelected && styles.statusTextSelected]}>
+                  {status === 'wanted' ? 'Wishlist' : 'Owned'}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {/* Set Number + Look up: type a number, tap Look up, the rest fills in */}
         <View style={styles.lookupRow}>
           <View style={styles.rowHalf}>
@@ -274,6 +296,34 @@ const styles = StyleSheet.create({
     color: Colors.backgroundCard,
     fontSize: FontSize.md,
     fontWeight: 'bold',
+  },
+  statusRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  statusOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.accent,
+    backgroundColor: Colors.backgroundCard,
+  },
+  statusOptionSelected: {
+    backgroundColor: Colors.accent,
+  },
+  statusText: {
+    color: Colors.accent,
+    fontSize: FontSize.md,
+    fontWeight: '600',
+  },
+  statusTextSelected: {
+    color: Colors.backgroundCard,
   },
   summaryButton: {
     alignSelf: 'flex-start',
