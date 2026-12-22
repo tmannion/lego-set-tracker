@@ -23,7 +23,8 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 | Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
-| Edit / delete | Not built yet |
+| Edit | Details screen → Edit → Save Changes |
+| Delete | Not built yet |
 | Card | Shows image, name, number, theme, price, pieces. Tap opens Set details |
 | Set details (`app/set/[id].tsx`) | All fields, including retire date, stores, notes |
 
@@ -37,7 +38,8 @@ app/
     index.tsx              — Wishlist (FlatList of SetCards)
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save
-    [id].tsx               — Set details: every field, opened by tapping a card
+    [id].tsx               — Set details: every field, opened by tapping a card; Edit in header
+    [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
 components/
   SetCard.tsx              — card: image (expo-image), name/theme pill, price, pieces
@@ -49,8 +51,8 @@ components/
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
-lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet()
-lib/validateSet.ts         — form values, validation, form → set
+lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow()
+lib/validateSet.ts         — form values, validation, form ↔ set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
 ```
 

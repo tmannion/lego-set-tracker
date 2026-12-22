@@ -20,6 +20,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="set/new" options={{ title: 'Add a Set', presentation: 'modal' }} />
           <Stack.Screen name="set/[id]" options={{ title: '', headerBackTitle: 'Wishlist' }} />
+          <Stack.Screen name="set/[id]/edit" options={{ title: 'Edit Set', presentation: 'modal' }} />
         </Stack>
         <StatusBar style="dark" />
       </SetsProvider>

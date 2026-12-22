@@ -82,3 +82,20 @@ export async function insertSet(db: SQLiteDatabase, set: LegoSet) {
     Date.now(),
   );
 }
+
+export async function updateSetRow(db: SQLiteDatabase, set: LegoSet) {
+  await db.runAsync(
+    `UPDATE sets SET name = ?, number = ?, theme = ?, price = ?, piece_count = ?, image_url = ?, stores = ?, retirement_date = ?, note = ?
+     WHERE id = ?`,
+    set.name,
+    set.number,
+    set.theme,
+    set.price,
+    set.pieceCount,
+    set.imageUrl ?? null,
+    set.stores ?? null,
+    set.retirementDate ?? null,
+    set.note ?? null,
+    set.id,
+  );
+}

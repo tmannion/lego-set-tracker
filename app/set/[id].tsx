@@ -2,8 +2,8 @@ import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Stored as yyyy-mm-dd, shown as dd/mm/yyyy like the date picker.
 const formatDate = (date: string) => {
@@ -39,7 +39,20 @@ export default function SetDetails() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: set.name }} />
+      <Stack.Screen
+        options={{
+          title: set.name,
+          headerRight: () => (
+            <Pressable
+              hitSlop={Spacing.sm}
+              accessibilityLabel="Edit set"
+              onPress={() => router.push({ pathname: '/set/[id]/edit', params: { id: set.id } })}
+            >
+              <Text style={styles.headerButton}>Edit</Text>
+            </Pressable>
+          ),
+        }}
+      />
 
       <View style={styles.imageBox}>
         {set.imageUrl ? (
@@ -80,6 +93,11 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.md,
     paddingBottom: Spacing.xl,
+  },
+  headerButton: {
+    color: Colors.accent,
+    fontSize: FontSize.md,
+    fontWeight: '600',
   },
   notFound: {
     flex: 1,
