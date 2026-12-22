@@ -50,13 +50,14 @@ components/
   SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
+  StoreLinks.tsx           — Shop list on Set details: opens each store's search for the set
   ui/
     TextField.tsx          — labelled TextInput with optional error text
     Button.tsx             — reusable button (primary / danger)
     DatePicker.tsx         — controlled date field with modal picker
     StoreChipGroup.tsx     — tappable store chips + "Other"
 
-constants/stores.ts        — STORES chip list (Smyths IE, Amazon UK, Amazon IE, LEGO.com)
+constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
