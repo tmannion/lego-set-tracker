@@ -1,12 +1,25 @@
 import { Colors, Spacing } from '@/constants/theme';
+import { useSets } from '@/context/SetsContext';
+import { shareWishlist } from '@/lib/shareWishlist';
 import { SetStatus } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Tabs } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+// Share wishlist as text (Wishlist tab only).
+const ShareButton = () => {
+  const { sets } = useSets();
+  return (
+    <Pressable hitSlop={Spacing.sm} onPress={() => shareWishlist(sets)} accessibilityLabel="Share your wishlist">
+      <Ionicons name="share-outline" color={Colors.accent} size={26} />
+    </Pressable>
+  );
+};
+
 // Scan and + in the header of each tab. + on the Owned tab adds an owned set.
-const HeaderButtons = ({ status }: { status: SetStatus }) => (
+const HeaderButtons = ({ status, canShare = false }: { status: SetStatus; canShare?: boolean }) => (
   <View style={styles.headerButtons}>
+    {canShare && <ShareButton />}
     <Link href="/scan" asChild>
       <Pressable hitSlop={Spacing.sm} accessibilityLabel="Scan a barcode or QR code">
         <Ionicons name="barcode-outline" color={Colors.accent} size={28} />
@@ -54,7 +67,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'heart' : 'heart-outline'} color={color as string} size={24} />
           ),
-          headerRight: () => <HeaderButtons status="wanted" />,
+          headerRight: () => <HeaderButtons status="wanted" canShare />,
         }}
       />
       <Tabs.Screen
