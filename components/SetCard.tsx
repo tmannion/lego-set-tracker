@@ -1,6 +1,7 @@
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import SetImage from '@/components/SetImage';
+import RetiringBadge from '@/components/ui/RetiringBadge';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type SetCardProps = {
@@ -9,7 +10,7 @@ type SetCardProps = {
 };
 
 export default function SetCard({ set, onPress }: SetCardProps) {
-  const { name, number, theme, price, pieceCount, imageUrl } = set;
+  const { name, number, theme, price, pieceCount, imageUrl, retirementDate } = set;
 
   return (
     <Pressable style={styles.cardContainer} onPress={onPress} disabled={!onPress}>
@@ -17,6 +18,9 @@ export default function SetCard({ set, onPress }: SetCardProps) {
       <View style={styles.imageSection}>
         <View style={styles.imageInner}>
           <SetImage uri={imageUrl} contentFit="contain" />
+        </View>
+        <View style={styles.badgeCorner}>
+          <RetiringBadge retirementDate={retirementDate} />
         </View>
       </View>
 
@@ -53,6 +57,11 @@ const styles = StyleSheet.create({
     height: 180,
     padding: Spacing.sm,
     backgroundColor: Colors.backgroundCard,
+  },
+  badgeCorner: {
+    position: 'absolute',
+    top: Spacing.md,
+    left: Spacing.md,
   },
   imageInner: {
     flex: 1,

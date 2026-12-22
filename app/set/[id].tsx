@@ -1,5 +1,6 @@
 import SetImage from '@/components/SetImage';
 import StoreLinks from '@/components/StoreLinks';
+import RetiringBadge from '@/components/ui/RetiringBadge';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
@@ -106,6 +107,9 @@ export default function SetDetails() {
 
       <Text style={styles.name}>{set.name}</Text>
       <Text style={styles.subtitle}>#{set.number} · {set.theme}</Text>
+      <View style={styles.badgeRow}>
+        <RetiringBadge retirementDate={set.retirementDate} />
+      </View>
 
       <View style={styles.stats}>
         <View style={styles.stat}>
@@ -218,6 +222,10 @@ const styles = StyleSheet.create({
   rowValue: {
     color: Colors.textPrimary,
     fontSize: FontSize.md,
+  },
+  badgeRow: {
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.md,
   },
   sectionTitle: {
     color: Colors.textPrimary,
