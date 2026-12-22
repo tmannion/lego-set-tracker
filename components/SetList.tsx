@@ -1,5 +1,5 @@
-import SetCard from '@/components/SetCard';
 import SetTile from '@/components/SetTile';
+import SwipeableSetCard from '@/components/SwipeableSetCard';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
@@ -77,7 +77,7 @@ export default function SetList({ status, sort }: SetListProps) {
         isGrid ? (
           <SetTile set={item} onPress={() => openSet(item.id)} />
         ) : (
-          <SetCard set={item} onPress={() => openSet(item.id)} />
+          <SwipeableSetCard set={item} onPress={() => openSet(item.id)} />
         )
       }
       ListHeaderComponent={
