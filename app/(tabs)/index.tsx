@@ -17,7 +17,9 @@ export default function Wishlist() {
       contentContainerStyle={[styles.list, sets.length === 0 && styles.listEmpty]}
       data={sets}
       keyExtractor={(set) => set.id}
-      renderItem={({ item }) => <SetCard set={item} />}
+      renderItem={({ item }) => (
+        <SetCard set={item} onPress={() => router.push({ pathname: '/set/[id]', params: { id: item.id } })} />
+      )}
       ListHeaderComponent={
         sets.length > 0 ? (
           <Text style={styles.subtitle}>
