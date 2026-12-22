@@ -59,7 +59,10 @@ components/
     DatePicker.tsx         — controlled date field with modal picker
     StoreChipGroup.tsx     — tappable store chips + "Other"
     RetiringBadge.tsx      — "Retiring soon" / "Retired" badge (icon + text)
+    PriorityBadge.tsx      — ♦ High / ■ Medium / ○ Low badge
+    PrioritySelector.tsx   — priority choice on the form (wishlist sets only)
 
+constants/priority.ts      — PRIORITIES: symbol, label, colour
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
@@ -90,6 +93,7 @@ export type LegoSet = {
   stores?: string[];        // saved as a JSON list
   retirementDate?: string; // local date, yyyy-mm-dd
   note?: string;
+  priority?: 'high' | 'medium' | 'low'; // database v3 (#12)
 };
 ```
 
@@ -119,8 +123,7 @@ export type LegoSet = {
 
 Light theme: periwinkle background `#F0F4FF`, white cards, indigo accent
 `#5C6BC0`, orange secondary `#FF6B35`, text `#1A1D2E` / `#6B7280`,
-error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) exist but are
-not used yet.
+error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) are used by `constants/priority.ts`.
 
 ---
 
