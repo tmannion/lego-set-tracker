@@ -1,9 +1,10 @@
+import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Stored as yyyy-mm-dd, shown as dd/mm/yyyy like the date picker.
 const formatDate = (date: string) => {
@@ -25,8 +26,27 @@ const DetailRow = ({ label, value }: DetailRowProps) => (
 
 export default function SetDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { sets } = useSets();
+  const { sets, deleteSet } = useSets();
   const set = sets.find((s) => s.id === id);
+
+  const confirmDelete = (setId: string, name: string) => {
+    Alert.alert('Delete this set?', `${name} will be removed from your wishlist.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          // Leave the screen first so it never shows "Set not found".
+          router.back();
+          try {
+            await deleteSet(setId);
+          } catch (error) {
+            Alert.alert('Could not delete the set', String(error));
+          }
+        },
+      },
+    ]);
+  };
 
   if (!set) {
     return (
@@ -81,6 +101,8 @@ export default function SetDetails() {
         <DetailRow label="Stores" value={set.stores} />
         <DetailRow label="Notes" value={set.note} />
       </View>
+
+      <Button label="Delete Set" variant="danger" onPress={() => confirmDelete(set.id, set.name)} />
     </ScrollView>
   );
 }

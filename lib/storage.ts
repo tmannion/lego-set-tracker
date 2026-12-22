@@ -99,3 +99,7 @@ export async function updateSetRow(db: SQLiteDatabase, set: LegoSet) {
     set.id,
   );
 }
+
+export async function deleteSetRow(db: SQLiteDatabase, id: string) {
+  await db.runAsync('DELETE FROM sets WHERE id = ?', id);
+}
