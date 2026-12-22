@@ -24,7 +24,8 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit / delete | Not built yet |
-| Card | Shows image, name, number, theme, price, pieces. Not stores, date or notes yet |
+| Card | Shows image, name, number, theme, price, pieces. Tap opens Set details |
+| Set details (`app/set/[id].tsx`) | All fields, including retire date, stores, notes |
 
 ### File structure
 
@@ -36,6 +37,7 @@ app/
     index.tsx              — Wishlist (FlatList of SetCards)
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save
+    [id].tsx               — Set details: every field, opened by tapping a card
 
 components/
   SetCard.tsx              — card: image (expo-image), name/theme pill, price, pieces

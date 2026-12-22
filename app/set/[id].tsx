@@ -1,0 +1,164 @@
+import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSets } from '@/context/SetsContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+// Stored as yyyy-mm-dd, shown as dd/mm/yyyy like the date picker.
+const formatDate = (date: string) => {
+  const [year, month, day] = date.split('-');
+  return `${day}/${month}/${year}`;
+};
+
+type DetailRowProps = {
+  label: string;
+  value?: string;
+};
+
+const DetailRow = ({ label, value }: DetailRowProps) => (
+  <View style={styles.row}>
+    <Text style={styles.rowLabel}>{label}</Text>
+    <Text style={[styles.rowValue, !value && styles.rowEmpty]}>{value || 'Not set'}</Text>
+  </View>
+);
+
+export default function SetDetails() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { sets } = useSets();
+  const set = sets.find((s) => s.id === id);
+
+  if (!set) {
+    return (
+      <View style={styles.notFound}>
+        <Stack.Screen options={{ title: 'Set not found' }} />
+        <Text style={styles.rowEmpty}>This set could not be found.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Stack.Screen options={{ title: set.name }} />
+
+      <View style={styles.imageBox}>
+        {set.imageUrl ? (
+          <Image source={{ uri: set.imageUrl }} style={styles.image} contentFit="contain" transition={200} />
+        ) : (
+          <Ionicons name="cube-outline" size={64} color={Colors.textSecondary} />
+        )}
+      </View>
+
+      <Text style={styles.name}>{set.name}</Text>
+      <Text style={styles.subtitle}>#{set.number} · {set.theme}</Text>
+
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>€{set.price.toFixed(2)}</Text>
+          <Text style={styles.statLabel}>Price</Text>
+        </View>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{set.pieceCount.toLocaleString()}</Text>
+          <Text style={styles.statLabel}>Pieces</Text>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <DetailRow label="Retire date" value={set.retirementDate ? formatDate(set.retirementDate) : undefined} />
+        <DetailRow label="Stores" value={set.stores} />
+        <DetailRow label="Notes" value={set.note} />
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.backgroundDark,
+  },
+  content: {
+    padding: Spacing.md,
+    paddingBottom: Spacing.xl,
+  },
+  notFound: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.backgroundDark,
+  },
+  imageBox: {
+    height: 240,
+    backgroundColor: Colors.backgroundCard,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    marginBottom: Spacing.md,
+  },
+  image: {
+    ...StyleSheet.absoluteFill,
+  },
+  name: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xl,
+    fontWeight: 'bold',
+  },
+  subtitle: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.md,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.md,
+  },
+  stats: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  stat: {
+    flex: 1,
+    backgroundColor: Colors.backgroundCard,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: Spacing.md,
+  },
+  statValue: {
+    color: Colors.textPrice,
+    fontSize: FontSize.lg,
+    fontWeight: 'bold',
+  },
+  statLabel: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+    marginTop: Spacing.xs,
+  },
+  card: {
+    backgroundColor: Colors.backgroundCard,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: Spacing.md,
+  },
+  row: {
+    paddingVertical: Spacing.sm + 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  rowLabel: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.xs,
+    fontWeight: '600',
+    marginBottom: Spacing.xs,
+  },
+  rowValue: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.md,
+  },
+  rowEmpty: {
+    color: Colors.textSecondary,
+    fontStyle: 'italic',
+  },
+});
