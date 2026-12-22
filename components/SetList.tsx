@@ -1,11 +1,13 @@
 import SetCard from '@/components/SetCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
+import { SORT_LABELS, SortKey, searchSets, sortSets } from '@/lib/sortSets';
 import { SetStatus } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type SetListProps = {
   status: SetStatus;
@@ -27,29 +29,74 @@ const EMPTY_TEXT: Record<SetStatus, { title: string; text: string; button: strin
 /** The Wishlist or Owned list: cards, a count and total, or a friendly empty message. */
 export default function SetList({ status }: SetListProps) {
   const { sets: allSets } = useSets();
-  const sets = allSets.filter((set) => set.status === status);
+  const [query, setQuery] = useState('');
+  const [sortKey, setSortKey] = useState<SortKey>('added');
+
+  const tabSets = allSets.filter((set) => set.status === status);
+  const sets = sortSets(searchSets(tabSets, query), sortKey);
   const empty = EMPTY_TEXT[status];
+  // Priority is hidden on owned sets, so don't offer it as a sort there.
+  const sortKeys = (Object.keys(SORT_LABELS) as SortKey[]).filter((key) => status === 'wanted' || key !== 'priority');
 
   const totalPrice = sets.reduce((sum, set) => sum + set.price, 0);
+  const countText = query.trim() ? `${sets.length} of ${tabSets.length}` : `${sets.length}`;
   const addSet = () => router.push({ pathname: '/set/new', params: { status } });
 
   return (
     <FlatList
       style={styles.container}
-      contentContainerStyle={[styles.list, sets.length === 0 && styles.listEmpty]}
+      contentContainerStyle={[styles.list, tabSets.length === 0 && styles.listEmpty]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       data={sets}
       keyExtractor={(set) => set.id}
       renderItem={({ item }) => (
         <SetCard set={item} onPress={() => router.push({ pathname: '/set/[id]', params: { id: item.id } })} />
       )}
       ListHeaderComponent={
-        sets.length > 0 ? (
-          <Text style={styles.subtitle}>
-            {sets.length} {sets.length === 1 ? 'set' : 'sets'} · €{totalPrice.toFixed(2)}
-          </Text>
+        tabSets.length > 0 ? (
+          <View>
+            <View style={styles.searchBox}>
+              <Ionicons name="search" size={18} color={Colors.textSecondary} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search name or number"
+                placeholderTextColor={Colors.textSecondary}
+                value={query}
+                onChangeText={setQuery}
+                autoCorrect={false}
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+              />
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortRow}>
+              <Text style={styles.sortLabel}>Sort:</Text>
+              {sortKeys.map((key) => {
+                const isSelected = key === sortKey;
+                return (
+                  <Pressable
+                    key={key}
+                    style={[styles.sortChip, isSelected && styles.sortChipSelected]}
+                    onPress={() => setSortKey(key)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
+                  >
+                    {isSelected && <Ionicons name="checkmark" size={13} color={Colors.backgroundCard} />}
+                    <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{SORT_LABELS[key]}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <Text style={styles.subtitle}>
+              {countText} {sets.length === 1 && !query.trim() ? 'set' : 'sets'} · €{totalPrice.toFixed(2)}
+            </Text>
+          </View>
         ) : undefined
       }
       ListEmptyComponent={
+        tabSets.length > 0 ? (
+          <Text style={styles.noMatch}>No sets match “{query.trim()}”.</Text>
+        ) : (
         <View style={styles.empty}>
           <Ionicons name="cube-outline" size={64} color={Colors.accent} />
           <Text style={styles.emptyTitle}>{empty.title}</Text>
@@ -58,6 +105,7 @@ export default function SetList({ status }: SetListProps) {
             <Button label={empty.button} onPress={addSet} />
           </View>
         </View>
+        )
       }
     />
   );
@@ -74,6 +122,61 @@ const styles = StyleSheet.create({
   listEmpty: {
     flexGrow: 1,
     justifyContent: 'center',
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.backgroundInput,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: Spacing.sm + 2,
+    fontSize: FontSize.md,
+    color: Colors.textPrimary,
+  },
+  sortRow: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingBottom: Spacing.sm,
+  },
+  sortLabel: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: Spacing.sm + 2,
+    paddingVertical: Spacing.xs + 1,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.backgroundCard,
+  },
+  sortChipSelected: {
+    backgroundColor: Colors.accent,
+    borderColor: Colors.accent,
+  },
+  sortText: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.sm,
+  },
+  sortTextSelected: {
+    color: Colors.backgroundCard,
+    fontWeight: '600',
+  },
+  noMatch: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.md,
+    textAlign: 'center',
+    marginTop: Spacing.xl,
   },
   subtitle: {
     color: Colors.textSecondary,
