@@ -2,8 +2,8 @@ import Button from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
 import TextField from '@/components/ui/TextField';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
-import { LookupError, lookupSet } from '@/lib/brickset';
-import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, fromDateString, toNewSet, validateSet } from '@/lib/validateSet';
+import { LookupError, foundMessage, lookupSet } from '@/lib/brickset';
+import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -12,13 +12,14 @@ type SetFormProps = {
   submitLabel: string;
   onSubmit: (set: NewLegoSet) => void;
   initialValues?: SetFormValues;
+  initialMessage?: string;
 };
 
-export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM }: SetFormProps) {
+export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage }: SetFormProps) {
   const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
   const [isLookingUp, setIsLookingUp] = useState(false);
-  const [lookupMessage, setLookupMessage] = useState<string | null>(null);
+  const [lookupMessage, setLookupMessage] = useState<string | null>(initialMessage ?? null);
 
   const update = <K extends keyof SetFormValues>(field: K) => (value: SetFormValues[K]) =>
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -32,18 +33,9 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
     setLookupMessage(null);
     try {
       const found = await lookupSet(values.number);
-      // Fill only what Brickset knows; keep the rest as typed.
-      setValues((prev) => ({
-        ...prev,
-        name: found.name,
-        theme: found.theme,
-        pieceCount: found.pieceCount !== undefined ? String(found.pieceCount) : prev.pieceCount,
-        price: found.price !== undefined ? found.price.toFixed(2) : prev.price,
-        imageUrl: found.imageUrl ?? prev.imageUrl,
-        retireDate: found.retirementDate ? fromDateString(found.retirementDate) : prev.retireDate,
-      }));
+      setValues((prev) => withLookup(prev, found));
       setErrors({});
-      setLookupMessage(found.price === undefined ? 'Found it. No euro price on Brickset, so add one.' : 'Found it. Check the details below.');
+      setLookupMessage(foundMessage(found));
     } catch (error) {
       setLookupMessage(error instanceof LookupError ? error.message : 'Lookup failed. Try again.');
     } finally {

@@ -1,3 +1,4 @@
+import type { SetLookup } from '@/lib/brickset';
 import { NewLegoSet } from '@/types/LegoSet';
 
 /** Raw text from the set form, before it is turned into a set. */
@@ -67,6 +68,18 @@ export const toFormValues = (set: NewLegoSet): SetFormValues => ({
   stores: set.stores ?? '',
   retireDate: set.retirementDate ? fromDateString(set.retirementDate) : null,
   note: set.note ?? '',
+});
+
+/** Fill the form from a Brickset lookup. Values Brickset does not have keep what was typed. */
+export const withLookup = (values: SetFormValues, found: SetLookup): SetFormValues => ({
+  ...values,
+  number: found.number,
+  name: found.name,
+  theme: found.theme,
+  pieceCount: found.pieceCount !== undefined ? String(found.pieceCount) : values.pieceCount,
+  price: found.price !== undefined ? found.price.toFixed(2) : values.price,
+  imageUrl: found.imageUrl ?? values.imageUrl,
+  retireDate: found.retirementDate ? fromDateString(found.retirementDate) : values.retireDate,
 });
 
 /** Turn valid form values into a set. Call validateSet first. */
