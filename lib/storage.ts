@@ -47,6 +47,20 @@ export async function migrate(db: SQLiteDatabase) {
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }
 
+// Stores are saved as a JSON list. Sets saved before #23 hold plain text: keep it as one store.
+const parseStores = (text: string | null): string[] | undefined => {
+  if (!text) return undefined;
+  try {
+    const list = JSON.parse(text);
+    if (Array.isArray(list)) return list.map(String);
+  } catch {
+    // plain text from before #23
+  }
+  return [text];
+};
+
+const storesToText = (stores?: string[]) => (stores && stores.length > 0 ? JSON.stringify(stores) : null);
+
 const fromRow = (row: SetRow): LegoSet => ({
   id: row.id,
   name: row.name,
@@ -55,7 +69,7 @@ const fromRow = (row: SetRow): LegoSet => ({
   price: row.price,
   pieceCount: row.piece_count,
   imageUrl: row.image_url ?? undefined,
-  stores: row.stores ?? undefined,
+  stores: parseStores(row.stores),
   retirementDate: row.retirement_date ?? undefined,
   note: row.note ?? undefined,
 });
@@ -76,7 +90,7 @@ export async function insertSet(db: SQLiteDatabase, set: LegoSet) {
     set.price,
     set.pieceCount,
     set.imageUrl ?? null,
-    set.stores ?? null,
+    storesToText(set.stores),
     set.retirementDate ?? null,
     set.note ?? null,
     Date.now(),
@@ -93,7 +107,7 @@ export async function updateSetRow(db: SQLiteDatabase, set: LegoSet) {
     set.price,
     set.pieceCount,
     set.imageUrl ?? null,
-    set.stores ?? null,
+    storesToText(set.stores),
     set.retirementDate ?? null,
     set.note ?? null,
     set.id,

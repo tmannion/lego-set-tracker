@@ -9,7 +9,7 @@ export type SetFormValues = {
   price: string;
   pieceCount: string;
   imageUrl: string;
-  stores: string;
+  stores: string[];
   retireDate: Date | null;
   note: string;
 };
@@ -23,7 +23,7 @@ export const EMPTY_SET_FORM: SetFormValues = {
   price: '',
   pieceCount: '',
   imageUrl: '',
-  stores: '',
+  stores: [],
   retireDate: null,
   note: '',
 };
@@ -65,7 +65,7 @@ export const toFormValues = (set: NewLegoSet): SetFormValues => ({
   price: set.price.toFixed(2),
   pieceCount: String(set.pieceCount),
   imageUrl: set.imageUrl ?? '',
-  stores: set.stores ?? '',
+  stores: set.stores ?? [],
   retireDate: set.retirementDate ? fromDateString(set.retirementDate) : null,
   note: set.note ?? '',
 });
@@ -90,7 +90,7 @@ export const toNewSet = (values: SetFormValues): NewLegoSet => ({
   price: toPrice(values.price),
   pieceCount: parseInt(values.pieceCount, 10),
   imageUrl: values.imageUrl.trim() || undefined,
-  stores: values.stores.trim() || undefined,
+  stores: values.stores.length > 0 ? values.stores : undefined,
   retirementDate: values.retireDate ? toDateString(values.retireDate) : undefined,
   note: values.note.trim() || undefined,
 });

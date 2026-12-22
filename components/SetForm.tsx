@@ -1,6 +1,8 @@
 import Button from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
+import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
+import { STORES } from '@/constants/stores';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LookupError, foundMessage, lookupSet } from '@/lib/brickset';
 import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
@@ -149,11 +151,11 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
           optional={true}
         />
 
-        <TextField
+        <StoreChipGroup
           label="Available Stores"
-          placeholder="e.g. Smyths"
+          options={STORES}
           value={values.stores}
-          onChangeText={update('stores')}
+          onChange={update('stores')}
           optional={true}
         />
 
