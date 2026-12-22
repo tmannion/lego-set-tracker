@@ -23,6 +23,7 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 | Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Look up | Set Number + **Look up** fills name, theme, pieces, € price, image, retire date from Brickset |
+| Scan | Barcode icon in Wishlist header → camera → filled Add form (EAN/UPC via Brickset `query`) |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit | Details screen → Edit → Save Changes |
 | Delete | Details screen → Delete Set → confirm |
@@ -37,8 +38,9 @@ app/
   (tabs)/
     _layout.tsx            — tabs (bar hidden while there is one tab); header + button
     index.tsx              — Wishlist (FlatList of SetCards)
+  scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
-    new.tsx                — Add a Set modal, uses SetForm, closes on save
+    new.tsx                — Add a Set modal, uses SetForm, closes on save; ?prefill= from the scanner
     [id].tsx               — Set details: every field, opened by tapping a card; Edit in header
     [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
@@ -52,7 +54,8 @@ components/
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
-lib/brickset.ts            — lookupSet(number) via Brickset API v3
+lib/brickset.ts            — lookupSet(number), lookupBarcode(code) via Brickset API v3
+lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
