@@ -174,4 +174,4 @@ error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) are used by `
 - Write every StyleSheet as `const styles = themed(() => StyleSheet.create({ ... }));`
   so it follows the light/dark palette. Use `Colors.onAccent` for text on coloured buttons.
 - Settings → Appearance: Match device / Light / Dark, saved with `expo-sqlite/kv-store`.
-  A change redraws the app and returns to Home.
+  Picking one closes Settings, then redraws the app (switching while Settings is open would reopen it).

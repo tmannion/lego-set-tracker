@@ -1,7 +1,13 @@
 import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { AppearanceMode, useAppearance } from '@/context/AppearanceContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+// iOS closes a modal in about 0.35 s. Switching the palette redraws the whole app, and the router
+// puts back whatever screen was open, so switching while Settings is still showing reopens it.
+// Close it first, then switch once it has gone.
+const MODAL_CLOSE_MS = 400;
 
 const APPEARANCE_OPTIONS: { mode: AppearanceMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { mode: 'system', label: 'Match device', icon: 'phone-portrait-outline' },
@@ -11,6 +17,12 @@ const APPEARANCE_OPTIONS: { mode: AppearanceMode; label: string; icon: keyof typ
 
 export default function Settings() {
   const { mode, setMode } = useAppearance();
+
+  const pick = (next: AppearanceMode) => {
+    if (next === mode) return;
+    router.back();
+    setTimeout(() => setMode(next), MODAL_CLOSE_MS);
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -22,7 +34,7 @@ export default function Settings() {
             <Pressable
               key={option.mode}
               style={[styles.row, i < APPEARANCE_OPTIONS.length - 1 && styles.rowDivider]}
-              onPress={() => setMode(option.mode)}
+              onPress={() => pick(option.mode)}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
             >
@@ -33,7 +45,7 @@ export default function Settings() {
           );
         })}
       </View>
-      <Text style={styles.note}>Changing this redraws the app and takes you back to Home.</Text>
+      <Text style={styles.note}>Picking a mode closes Settings and redraws the app.</Text>
     </ScrollView>
   );
 }
