@@ -52,7 +52,9 @@ components/
     TextField.tsx          — labelled TextInput with optional error text
     Button.tsx             — reusable button (primary / danger)
     DatePicker.tsx         — controlled date field with modal picker
+    StoreChipGroup.tsx     — tappable store chips + "Other"
 
+constants/stores.ts        — STORES chip list (Smyths IE, Amazon UK, Amazon IE, LEGO.com)
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code) via Brickset API v3
@@ -75,7 +77,7 @@ export type LegoSet = {
   price: number;
   pieceCount: number;
   imageUrl?: string;
-  stores?: string;
+  stores?: string[];        // saved as a JSON list
   retirementDate?: string; // local date, yyyy-mm-dd
   note?: string;
 };
@@ -93,7 +95,7 @@ export type LegoSet = {
 | Theme | yes | not blank |
 | Piece Count | yes | whole number |
 | Image URL | no | |
-| Available Stores | no | free text |
+| Available Stores | no | chips + Other |
 | Retire Date | no | date picker |
 | Notes | no | multi-line |
 

@@ -93,7 +93,7 @@ export default function SetDetails() {
 
       <View style={styles.card}>
         <DetailRow label="Retire date" value={set.retirementDate ? formatDate(set.retirementDate) : undefined} />
-        <DetailRow label="Stores" value={set.stores} />
+        <DetailRow label="Stores" value={set.stores?.join(', ')} />
         <DetailRow label="Notes" value={set.note} />
       </View>
 

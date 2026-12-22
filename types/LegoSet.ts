@@ -6,7 +6,7 @@ export type LegoSet = {
   price: number;
   pieceCount: number;
   imageUrl?: string;
-  stores?: string;
+  stores?: string[];
   retirementDate?: string; // local date, yyyy-mm-dd
   note?: string;
 };
