@@ -5,7 +5,8 @@ import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
-import { getReviewSummary } from '@/lib/reviewSummary';
+import { getReviewSummary, getReviewSummaryForNumber } from '@/lib/reviewSummary';
+import { hasGeminiKey } from '@/lib/gemini';
 import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
 import { useEffect, useRef, useState } from 'react';
@@ -41,6 +42,19 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
     if (summary) {
       // Only fill Notes if it is still empty (you may have typed while waiting).
       setValues((prev) => (prev.note.trim() ? prev : { ...prev, note: summary }));
+    }
+    setSummaryMessage(result.message);
+    setIsSummarizing(false);
+  };
+
+  // Summarise reviews button: only needs the set number. Adds below any Notes already typed.
+  const handleSummarizeOnly = async () => {
+    setIsSummarizing(true);
+    setSummaryMessage('Summarising Brickset reviews…');
+    const result = await getReviewSummaryForNumber(values.number);
+    const summary = result.summary;
+    if (summary) {
+      setValues((prev) => ({ ...prev, note: prev.note.trim() ? `${prev.note.trim()}\n\n${summary}` : summary }));
     }
     setSummaryMessage(result.message);
     setIsSummarizing(false);
@@ -189,6 +203,16 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
           optional={true}
         />
 
+        {hasGeminiKey() && (
+          <Pressable
+            style={[styles.summaryButton, isSummarizing && styles.lookupButtonBusy]}
+            onPress={handleSummarizeOnly}
+            disabled={isSummarizing}
+            accessibilityLabel="Summarise Brickset reviews into Notes"
+          >
+            <Text style={styles.summaryButtonText}>Summarise reviews</Text>
+          </Pressable>
+        )}
         {summaryMessage && (
           <View style={styles.summaryRow}>
             {isSummarizing && <ActivityIndicator size="small" color={Colors.accent} />}
@@ -250,6 +274,20 @@ const styles = StyleSheet.create({
     color: Colors.backgroundCard,
     fontSize: FontSize.md,
     fontWeight: 'bold',
+  },
+  summaryButton: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 2,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.accent,
+    marginBottom: Spacing.sm,
+  },
+  summaryButtonText: {
+    color: Colors.accent,
+    fontSize: FontSize.sm,
+    fontWeight: '600',
   },
   summaryRow: {
     flexDirection: 'row',

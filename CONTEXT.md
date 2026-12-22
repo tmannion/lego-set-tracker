@@ -141,6 +141,9 @@ not used yet.
 
 - After a lookup or scan, if Notes is empty and Brickset says the set has reviews:
   `getReviews` (1 extra Brickset call) → Gemini summary (3-5 labelled bullets) → Notes.
-- Needs `EXPO_PUBLIC_GEMINI_KEY` in `.env.local` (free key, no billing). Optional
-  `EXPO_PUBLIC_GEMINI_MODEL` (default `gemini-flash-latest`).
+- Needs `EXPO_PUBLIC_GEMINI_KEY` in `.env.local` (free key, no billing).
+- Tries free models in order (`FREE_MODELS` in `lib/gemini.ts`), 20s each, until one answers.
+  Optional `EXPO_PUBLIC_GEMINI_MODEL` is tried first.
+- **Summarise reviews** button above Notes: summary from just the set number (1 getSets +
+  1 getReviews call); adds below any Notes already there.
 - Never replaces Notes you typed. Status line shows above Notes.

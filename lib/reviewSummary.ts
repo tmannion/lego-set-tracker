@@ -1,4 +1,4 @@
-import { LookupError, type SetLookup, getReviews } from '@/lib/brickset';
+import { LookupError, type SetLookup, getReviews, lookupSet } from '@/lib/brickset';
 import { SummaryError, hasGeminiKey, summarizeReviews } from '@/lib/gemini';
 
 export type ReviewSummaryResult = {
@@ -27,5 +27,18 @@ export async function getReviewSummary(found: SetLookup): Promise<ReviewSummaryR
   } catch (error) {
     const reason = error instanceof LookupError || error instanceof SummaryError ? error.message : 'unknown error';
     return { message: `No review summary. ${reason}` };
+  }
+}
+
+/** Review summary from just a set number (for the Summarise reviews button). Never throws. */
+export async function getReviewSummaryForNumber(number: string): Promise<ReviewSummaryResult> {
+  if (!number.trim()) {
+    return { message: 'Type a set number first.' };
+  }
+  try {
+    // One getSets call to find the set's Brickset id; the form's other fields are not touched.
+    return await getReviewSummary(await lookupSet(number));
+  } catch (error) {
+    return { message: `No review summary. ${error instanceof LookupError ? error.message : 'unknown error'}` };
   }
 }
