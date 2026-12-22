@@ -171,7 +171,9 @@ const styles = themed(() => StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   headerButton: {
-    color: Colors.accent,
+    // Main text colour (dark in light mode, light in dark mode): the accent blue vanished on the
+    // iOS glass button behind it.
+    color: Colors.textPrimary,
     fontSize: FontSize.md,
     fontWeight: '600',
   },
