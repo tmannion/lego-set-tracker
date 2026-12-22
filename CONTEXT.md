@@ -48,7 +48,7 @@ app/
     [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
 components/
-  SetList.tsx              — list for one status: cards, count + total, empty message
+  SetList.tsx              — list for one status: search, sort chips, cards, count + total, empty message
   SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
@@ -71,6 +71,7 @@ lib/gemini.ts              — summarizeReviews() via Gemini generateContent
 lib/reviewSummary.ts       — getReviewSummary(): reviews → Gemini → text for Notes
 lib/retirement.ts          — getRetirementStatus(): soon = within RETIRING_SOON_DAYS (90)
 lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
+lib/sortSets.ts            — searchSets(), sortSets(): Added / Price / Name / Retiring / Priority
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
