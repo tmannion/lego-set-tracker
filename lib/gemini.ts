@@ -18,7 +18,7 @@ type GeminiResponse = {
   error?: { message?: string };
 };
 
-/** Summarise a set's reviews in about 200 words of plain text. */
+/** Summarise a set's reviews as 3-5 short labelled bullets ("• Value: ..."). */
 export async function summarizeReviews(setName: string, reviews: SetReview[]): Promise<string> {
   if (!API_KEY) {
     throw new SummaryError('No Gemini key. Add EXPO_PUBLIC_GEMINI_KEY to .env.local and restart Expo.');
@@ -30,9 +30,10 @@ export async function summarizeReviews(setName: string, reviews: SetReview[]): P
     .slice(0, MAX_REVIEW_CHARS);
 
   const prompt =
-    `Summarise these Brickset reviews of the LEGO set "${setName}" in about 200 words. ` +
-    'Cover what reviewers liked, what they did not, the build, and value for money. ' +
-    'Plain text only: no markdown, no headings, no bullet points.\n\n' +
+    `Summarise these Brickset reviews of the LEGO set "${setName}" as 3 to 5 bullet points. ` +
+    'Each bullet is one short sentence (at most 20 words) and starts with a label, such as ' +
+    '"Value:", "Difficulty:", "Build:", "Display:" or "Downsides:". ' +
+    'Start each bullet on a new line with "• ". Plain text only: no markdown, no intro, no closing line.\n\n' +
     reviewText;
 
   let data: GeminiResponse;
@@ -54,5 +55,10 @@ export async function summarizeReviews(setName: string, reviews: SetReview[]): P
   if (!text) {
     throw new SummaryError('Gemini returned no summary.');
   }
-  return text;
+  // Gemini sometimes uses markdown bullets ("* " / "- ") and **bold** anyway; show them as plain "• ".
+  return text
+    .split('\n')
+    .map((line) => line.trim().replace(/^[*-]\s+/, '• ').replace(/\*\*/g, ''))
+    .filter(Boolean)
+    .join('\n');
 }

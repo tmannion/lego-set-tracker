@@ -140,7 +140,7 @@ not used yet.
 ## Review summary in Notes (`lib/reviewSummary.ts`)
 
 - After a lookup or scan, if Notes is empty and Brickset says the set has reviews:
-  `getReviews` (1 extra Brickset call) → Gemini summary (~200 words) → Notes.
+  `getReviews` (1 extra Brickset call) → Gemini summary (3-5 labelled bullets) → Notes.
 - Needs `EXPO_PUBLIC_GEMINI_KEY` in `.env.local` (free key, no billing). Optional
   `EXPO_PUBLIC_GEMINI_MODEL` (default `gemini-flash-latest`).
 - Never replaces Notes you typed. Status line shows above Notes.
