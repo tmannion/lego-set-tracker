@@ -56,6 +56,7 @@ components/
     Button.tsx             — reusable button (primary / danger)
     DatePicker.tsx         — controlled date field with modal picker
     StoreChipGroup.tsx     — tappable store chips + "Other"
+    RetiringBadge.tsx      — "Retiring soon" / "Retired" badge (icon + text)
 
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
 constants/theme.ts         — colour, spacing, radius, font size tokens
@@ -63,6 +64,7 @@ context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via li
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
 lib/gemini.ts              — summarizeReviews() via Gemini generateContent
 lib/reviewSummary.ts       — getReviewSummary(): reviews → Gemini → text for Notes
+lib/retirement.ts          — getRetirementStatus(): soon = within RETIRING_SOON_DAYS (90)
 lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
