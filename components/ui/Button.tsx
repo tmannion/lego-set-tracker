@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { Colors, FontSize, Spacing, Radius } from '@/constants/theme';
+import { Colors, FontSize, Spacing, Radius, themed } from '@/constants/theme';
 
 type Props = {
   label: string;
@@ -17,7 +17,7 @@ export default function Button({ label, onPress, variant = 'primary' }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   button: {
     backgroundColor: Colors.accent,
     borderRadius: Radius.md,
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
   dangerText: {
     color: Colors.error,
   },
-});
+}));

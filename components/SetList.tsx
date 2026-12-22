@@ -1,7 +1,7 @@
 import SetTile from '@/components/SetTile';
 import SwipeableSetCard from '@/components/SwipeableSetCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { SORT_LABELS, SortKey, searchSets, sortSets } from '@/lib/sortSets';
 import { SetStatus } from '@/types/LegoSet';
@@ -173,7 +173,7 @@ export default function SetList({ status, sort }: SetListProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -279,4 +279,4 @@ const styles = StyleSheet.create({
   emptyButton: {
     alignSelf: 'stretch',
   },
-});
+}));

@@ -1,4 +1,4 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { getDaysLeft, getRetirementStatus } from '@/lib/retirement';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
@@ -27,7 +27,7 @@ export default function RetiringBadge({ retirementDate }: RetiringBadgeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -52,4 +52,4 @@ const styles = StyleSheet.create({
   textRetired: {
     color: Colors.textSecondary,
   },
-});
+}));

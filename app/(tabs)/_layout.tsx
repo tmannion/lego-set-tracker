@@ -1,4 +1,4 @@
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Spacing, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { shareWishlist } from '@/lib/shareWishlist';
 import { SetStatus } from '@/types/LegoSet';
@@ -39,6 +39,16 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors.accent,
+        // Unpicked tabs: readable grey in both light and dark mode.
+        tabBarInactiveTintColor: Colors.textSecondary,
+        // Hamburger menu (top left) opens Settings.
+        headerLeft: () => (
+          <Link href="/settings" asChild>
+            <Pressable hitSlop={Spacing.sm} style={styles.menuButton} accessibilityLabel="Open settings">
+              <Ionicons name="menu" color={Colors.accent} size={28} />
+            </Pressable>
+          </Link>
+        ),
         headerStyle: {
           backgroundColor: Colors.backgroundCard,
         },
@@ -84,11 +94,14 @@ export default function TabLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
+  menuButton: {
+    marginLeft: Spacing.md,
+  },
   headerButtons: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     marginRight: Spacing.md,
   },
-});
+}));

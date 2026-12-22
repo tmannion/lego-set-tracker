@@ -5,7 +5,7 @@ import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
 import { getReviewSummary, getReviewSummaryForNumber } from '@/lib/reviewSummary';
 import { hasGeminiKey } from '@/lib/gemini';
@@ -262,7 +262,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -362,4 +362,4 @@ const styles = StyleSheet.create({
     marginTop: -Spacing.sm,
     marginBottom: Spacing.md,
   },
-});
+}));

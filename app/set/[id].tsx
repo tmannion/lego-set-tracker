@@ -3,7 +3,7 @@ import StoreLinks from '@/components/StoreLinks';
 import PriorityBadge from '@/components/ui/PriorityBadge';
 import RetiringBadge from '@/components/ui/RetiringBadge';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -122,16 +122,16 @@ export default function SetDetails() {
 
       <View style={styles.stats}>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>€{set.price.toFixed(2)}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>€{set.price.toFixed(2)}</Text>
           <Text style={styles.statLabel}>Price</Text>
         </View>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>{set.pieceCount.toLocaleString()}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{set.pieceCount.toLocaleString()}</Text>
           <Text style={styles.statLabel}>Pieces</Text>
         </View>
         <View style={styles.stat}>
           {/* 3 decimals: most sets cost under €0.10 a piece, so 2 would hide the difference */}
-          <Text style={styles.statValue}>{set.pieceCount > 0 ? `€${(set.price / set.pieceCount).toFixed(3)}` : '-'}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{set.pieceCount > 0 ? `€${(set.price / set.pieceCount).toFixed(3)}` : '-'}</Text>
           <Text style={styles.statLabel}>Per piece</Text>
         </View>
       </View>
@@ -161,7 +161,7 @@ export default function SetDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -284,4 +284,4 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
-});
+}));

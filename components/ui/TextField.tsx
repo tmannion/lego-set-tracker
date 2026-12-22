@@ -1,5 +1,5 @@
 import { View, Text, TextInput, StyleSheet, KeyboardTypeOptions } from 'react-native';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 
 type TextFieldProps = {
   label: string;
@@ -36,7 +36,7 @@ export default function TextField({ label, placeholder, value,  onChangeText,  k
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },
@@ -72,4 +72,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     marginTop: Spacing.xs,
   },
-});
+}));

@@ -1,4 +1,4 @@
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, themed } from '@/constants/theme';
 import { StyleSheet, View } from 'react-native';
 
 type BrickStripeProps = {
@@ -25,7 +25,7 @@ export default function BrickStripe({ color, studColor }: BrickStripeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   studs: {
     flexDirection: 'row',
     gap: Spacing.md,
@@ -41,4 +41,4 @@ const styles = StyleSheet.create({
   stripe: {
     height: Spacing.sm,
   },
-});
+}));

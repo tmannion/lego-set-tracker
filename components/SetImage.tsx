@@ -1,4 +1,4 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { Image, ImageContentFit } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -42,7 +42,7 @@ export default function SetImage({ uri, contentFit = 'cover', compact = false }:
 const BRICK_WIDTH = 72;
 const STUD_SIZE = 18;
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   fill: {
     ...StyleSheet.absoluteFill,
   },
@@ -78,4 +78,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     marginTop: Spacing.sm,
   },
-});
+}));

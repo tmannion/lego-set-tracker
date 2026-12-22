@@ -1,6 +1,6 @@
 import BrickCard from '@/components/BrickCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { getRetirementStatus } from '@/lib/retirement';
 import { LegoSet } from '@/types/LegoSet';
@@ -121,7 +121,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -202,4 +202,4 @@ const styles = StyleSheet.create({
   emptyButton: {
     alignSelf: 'stretch',
   },
-});
+}));

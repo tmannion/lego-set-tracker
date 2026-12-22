@@ -1,5 +1,5 @@
 import { PRIORITIES } from '@/constants/priority';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { Priority } from '@/types/LegoSet';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -20,7 +20,7 @@ export default function PriorityBadge({ priority }: PriorityBadgeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -41,4 +41,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: 'bold',
   },
-});
+}));

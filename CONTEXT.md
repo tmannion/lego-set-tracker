@@ -43,6 +43,7 @@ app/
     index.tsx              — Home tab: brick cards (Wishlist, Owned, Retiring soon) + fun facts
     wishlist.tsx           — Wishlist tab (SetList status="wanted"; ?sort= from Home)
     owned.tsx              — Owned tab (SetList status="owned")
+  settings.tsx             — Settings modal (hamburger, top left): Appearance
   scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save; ?prefill= from the scanner
@@ -70,7 +71,8 @@ components/
 
 constants/priority.ts      — PRIORITIES: symbol, label, colour
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
-constants/theme.ts         — colour (light + dark palette, picked at app start), spacing, radius, font size tokens
+constants/theme.ts         — colour (light + dark palette; Colors and themed() follow the active one), spacing, radius, font size tokens
+context/AppearanceContext.tsx — Match device / Light / Dark setting (saved), switches palette and redraws
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
 lib/gemini.ts              — summarizeReviews() via Gemini generateContent
@@ -164,3 +166,12 @@ error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) are used by `
 - **Summarise reviews** button above Notes: summary from just the set number (1 getSets +
   1 getReviews call); adds below any Notes already there.
 - Never replaces Notes you typed. Status line shows above Notes.
+
+---
+
+## Styles and dark mode
+
+- Write every StyleSheet as `const styles = themed(() => StyleSheet.create({ ... }));`
+  so it follows the light/dark palette. Use `Colors.onAccent` for text on coloured buttons.
+- Settings → Appearance: Match device / Light / Dark, saved with `expo-sqlite/kv-store`.
+  A change redraws the app and returns to Home.

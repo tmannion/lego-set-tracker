@@ -1,5 +1,5 @@
 import SetCard from '@/components/SetCard';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { LegoSet } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -66,7 +66,7 @@ export default function SwipeableSetCard({ set, onPress }: SwipeableSetCardProps
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   actions: {
     flexDirection: 'row',
     marginVertical: Spacing.sm,
@@ -91,4 +91,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     fontWeight: 'bold',
   },
-});
+}));

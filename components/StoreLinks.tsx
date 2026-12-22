@@ -1,5 +1,5 @@
 import { STORES, STORE_SEARCH_URLS } from '@/constants/stores';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -46,7 +46,7 @@ export default function StoreLinks({ setNumber, picked = [] }: StoreLinksProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   list: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.md,
@@ -81,4 +81,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: '600',
   },
-});
+}));

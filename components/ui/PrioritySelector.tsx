@@ -1,5 +1,5 @@
 import { PRIORITIES, PRIORITY_ORDER } from '@/constants/priority';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { Priority } from '@/types/LegoSet';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -38,7 +38,7 @@ export default function PrioritySelector({ value, onChange }: PrioritySelectorPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },
@@ -80,4 +80,4 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontWeight: 'bold',
   },
-});
+}));

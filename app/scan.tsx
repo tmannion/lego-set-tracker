@@ -1,5 +1,5 @@
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { LookupError, SetLookup, lookupBarcode, lookupSet } from '@/lib/brickset';
 import { parseScannedCode } from '@/lib/scanCode';
 import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
@@ -74,7 +74,7 @@ export default function Scan() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.textPrimary,
@@ -127,4 +127,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     textAlign: 'center',
   },
-});
+}));

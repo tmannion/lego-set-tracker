@@ -1,4 +1,4 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import SetImage from '@/components/SetImage';
 import BrickStripe from '@/components/ui/BrickStripe';
@@ -52,7 +52,7 @@ export default function SetCard({ set, onPress }: SetCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   cardContainer: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.lg,
@@ -118,4 +118,4 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontSize: FontSize.sm,
   },
-});
+}));

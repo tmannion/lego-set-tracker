@@ -1,5 +1,5 @@
 import BrickStripe from '@/components/ui/BrickStripe';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
@@ -52,7 +52,7 @@ export default function BrickCard({ title, icon, color, studColor, summary, deta
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.lg,
@@ -109,4 +109,4 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     margin: Spacing.xs,
   },
-});
+}));

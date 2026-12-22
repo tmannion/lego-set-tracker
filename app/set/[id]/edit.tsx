@@ -1,5 +1,5 @@
 import SetForm from '@/components/SetForm';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { toFormValues } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
@@ -31,7 +31,7 @@ export default function EditSet() {
   return <SetForm submitLabel="Save Changes" initialValues={toFormValues(set)} onSubmit={handleSubmit} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   notFound: {
     flex: 1,
     alignItems: 'center',
@@ -42,4 +42,4 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
-});
+}));

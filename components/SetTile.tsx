@@ -1,6 +1,6 @@
 import SetImage from '@/components/SetImage';
 import BrickStripe from '@/components/ui/BrickStripe';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -32,7 +32,7 @@ export default function SetTile({ set, onPress }: SetTileProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   tile: {
     flex: 1,
     // A lone last tile in the grid stays half width instead of stretching across the row.
@@ -66,4 +66,4 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: Spacing.xs,
   },
-});
+}));

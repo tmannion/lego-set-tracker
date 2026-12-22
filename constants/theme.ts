@@ -62,20 +62,41 @@ const DarkColors: Palette = {
   textPrice: '#9FA8F0',
   accent: '#7C8BE8',
   retiringBackground: 'rgba(255, 107, 53, 0.18)',
-  placeholderBackground: '#262B3D',
-  placeholderBrick: '#4A5375',
   error: '#F87171',
   border: '#2E3447',
 };
 
 type Palette = { [K in keyof typeof LightColors]: string };
 
-export const isDarkMode = Appearance.getColorScheme() === 'dark';
+export type ColorScheme = 'light' | 'dark';
 
-// Picked once when the app starts (styles are built from these at load), so a change of the
-// phone's light/dark setting shows after the app is reopened.
-export const Colors: Palette = isDarkMode ? DarkColors : LightColors;
+const PALETTES: Record<ColorScheme, Palette> = { light: LightColors, dark: DarkColors };
+let activeScheme: ColorScheme = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
 
+/** Switch the palette. AppearanceProvider calls this, then redraws the app so every screen picks it up. */
+export function setColorScheme(scheme: ColorScheme) {
+  activeScheme = scheme;
+}
+
+export const getColorScheme = () => activeScheme;
+
+/** Always the colours of the active light/dark palette (reads it on every use). */
+export const Colors: Palette = new Proxy({} as Palette, {
+  get: (_target, key) => PALETTES[activeScheme][key as keyof Palette],
+});
+
+/**
+ * StyleSheet that follows the active palette. Use instead of a plain StyleSheet.create:
+ *   const styles = themed(() => StyleSheet.create({ ... }));
+ * Each palette's styles are built once, the first time they are used.
+ */
+export function themed<T extends object>(make: () => T): T {
+  const cache: Partial<Record<ColorScheme, T>> = {};
+  const current = () => (cache[activeScheme] ??= make());
+  return new Proxy({} as T, {
+    get: (_target, key) => current()[key as keyof T],
+  });
+}
 
 export const Spacing = {
   xs: 4,
