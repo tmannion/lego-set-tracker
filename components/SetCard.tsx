@@ -13,13 +13,17 @@ export default function SetCard({ set, onPress }: SetCardProps) {
 
   return (
     <Pressable style={styles.cardContainer} onPress={onPress} disabled={!onPress}>
-      {/* Top section — image with name + subtitle overlaid */}
-      <View style={styles.topSection}>
-        <SetImage uri={imageUrl} compact />
-        <View style={styles.textPill}>
-          <Text style={styles.setName}>{name}</Text>
-          <Text style={styles.numberAndTheme}>#{number} · {theme}</Text>
+      {/* Picture — whole set shown (contain), not cropped */}
+      <View style={styles.imageSection}>
+        <View style={styles.imageInner}>
+          <SetImage uri={imageUrl} contentFit="contain" />
         </View>
+      </View>
+
+      {/* Name + number / theme, below the picture so it never covers the set */}
+      <View style={styles.textSection}>
+        <Text style={styles.setName} numberOfLines={2}>{name}</Text>
+        <Text style={styles.numberAndTheme}>#{number} · {theme}</Text>
       </View>
 
       {/* Bottom section — price + piece count */}
@@ -45,11 +49,20 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
-  topSection: {
+  imageSection: {
     height: 180,
+    padding: Spacing.sm,
+    backgroundColor: Colors.backgroundCard,
+  },
+  imageInner: {
+    flex: 1,
+    borderRadius: Radius.md,
+    overflow: 'hidden',
+  },
+  textSection: {
     paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.md,
-    justifyContent: 'flex-end',
+    paddingTop: Spacing.xs,
+    paddingBottom: Spacing.sm,
   },
   setName: {
     color: Colors.textPrimary,
@@ -60,13 +73,6 @@ const styles = StyleSheet.create({
   numberAndTheme: {
     color: Colors.textSecondary,
     fontSize: FontSize.sm,
-  },
-  textPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(240, 240, 240, 0.88)',
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: Spacing.xs,
   },
   bottomSection: {
     flexDirection: 'row',

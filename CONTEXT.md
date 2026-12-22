@@ -47,7 +47,7 @@ app/
     [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
 components/
-  SetCard.tsx              — card: image (expo-image), name/theme pill, price, pieces
+  SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
   ui/
