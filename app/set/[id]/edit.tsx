@@ -1,5 +1,6 @@
+import { useThemedStyles } from '@/context/AppearanceContext';
 import SetForm from '@/components/SetForm';
-import { Colors, themed } from '@/constants/theme';
+import { type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { toFormValues } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
@@ -7,6 +8,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 export default function EditSet() {
+  const styles = useThemedStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { sets, updateSet } = useSets();
   const set = sets.find((s) => s.id === id);
@@ -31,7 +33,7 @@ export default function EditSet() {
   return <SetForm submitLabel="Save Changes" initialValues={toFormValues(set)} onSubmit={handleSubmit} />;
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   notFound: {
     flex: 1,
     alignItems: 'center',
@@ -42,4 +44,4 @@ const styles = themed(() => StyleSheet.create({
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
-}));
+});

@@ -1,4 +1,5 @@
-import { Colors, Spacing, themed } from '@/constants/theme';
+import { useColors } from '@/context/AppearanceContext';
+import { Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { shareWishlist } from '@/lib/shareWishlist';
 import { SetStatus } from '@/types/LegoSet';
@@ -8,6 +9,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 // Share wishlist as text (Wishlist tab only).
 const ShareButton = () => {
+  const Colors = useColors();
   const { sets } = useSets();
   return (
     <Pressable hitSlop={Spacing.sm} onPress={() => shareWishlist(sets)} accessibilityLabel="Share your wishlist">
@@ -17,24 +19,28 @@ const ShareButton = () => {
 };
 
 // Scan and + in the header of each tab. + on the Owned tab adds an owned set.
-const HeaderButtons = ({ status, canShare = false }: { status: SetStatus; canShare?: boolean }) => (
-  <View style={styles.headerButtons}>
-    {canShare && <ShareButton />}
-    <Link href="/scan" asChild>
-      <Pressable hitSlop={Spacing.sm} accessibilityLabel="Scan a barcode or QR code">
-        <Ionicons name="barcode-outline" color={Colors.accent} size={28} />
-      </Pressable>
-    </Link>
-    <Link href={{ pathname: '/set/new', params: { status } }} asChild>
-      <Pressable hitSlop={Spacing.sm} accessibilityLabel="Add a set">
-        <Ionicons name="add-circle" color={Colors.accent} size={30} />
-      </Pressable>
-    </Link>
-  </View>
-);
+const HeaderButtons = ({ status, canShare = false }: { status: SetStatus; canShare?: boolean }) => {
+  const Colors = useColors();
+  return (
+    <View style={styles.headerButtons}>
+      {canShare && <ShareButton />}
+      <Link href="/scan" asChild>
+        <Pressable hitSlop={Spacing.sm} accessibilityLabel="Scan a barcode or QR code">
+          <Ionicons name="barcode-outline" color={Colors.accent} size={28} />
+        </Pressable>
+      </Link>
+      <Link href={{ pathname: '/set/new', params: { status } }} asChild>
+        <Pressable hitSlop={Spacing.sm} accessibilityLabel="Add a set">
+          <Ionicons name="add-circle" color={Colors.accent} size={30} />
+        </Pressable>
+      </Link>
+    </View>
+  );
+};
 
 // RN 0.88 types tab colours as ColorValue; ours are always theme hex strings.
 export default function TabLayout() {
+  const Colors = useColors();
   return (
     <Tabs
       screenOptions={{
@@ -94,7 +100,7 @@ export default function TabLayout() {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const styles = StyleSheet.create({
   menuButton: {
     marginLeft: Spacing.md,
   },
@@ -104,4 +110,4 @@ const styles = themed(() => StyleSheet.create({
     gap: Spacing.md,
     marginRight: Spacing.md,
   },
-}));
+});

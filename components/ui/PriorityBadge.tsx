@@ -1,5 +1,6 @@
+import { useThemedStyles } from '@/context/AppearanceContext';
 import { PRIORITIES } from '@/constants/priority';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { Priority } from '@/types/LegoSet';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +10,7 @@ type PriorityBadgeProps = {
 
 /** "♦ High" / "■ Medium" / "○ Low" badge. Renders nothing when there is no priority. */
 export default function PriorityBadge({ priority }: PriorityBadgeProps) {
+  const styles = useThemedStyles(makeStyles);
   if (!priority) return null;
   const { label, symbol, color } = PRIORITIES[priority];
 
@@ -20,7 +22,7 @@ export default function PriorityBadge({ priority }: PriorityBadgeProps) {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -41,4 +43,4 @@ const styles = themed(() => StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: 'bold',
   },
-}));
+});

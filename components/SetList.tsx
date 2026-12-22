@@ -1,7 +1,8 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import SetTile from '@/components/SetTile';
 import SwipeableSetCard from '@/components/SwipeableSetCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { SORT_LABELS, SortKey, searchSets, sortSets } from '@/lib/sortSets';
 import { SetStatus } from '@/types/LegoSet';
@@ -31,6 +32,8 @@ const EMPTY_TEXT: Record<SetStatus, { title: string; text: string; button: strin
 
 /** The Wishlist or Owned list: cards, a count and total, or a friendly empty message. */
 export default function SetList({ status, sort }: SetListProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { sets: allSets } = useSets();
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>(sort ?? 'added');
@@ -173,7 +176,7 @@ export default function SetList({ status, sort }: SetListProps) {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -279,4 +282,4 @@ const styles = themed(() => StyleSheet.create({
   emptyButton: {
     alignSelf: 'stretch',
   },
-}));
+});

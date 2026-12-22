@@ -1,4 +1,5 @@
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { getDaysLeft, getRetirementStatus } from '@/lib/retirement';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
@@ -9,6 +10,8 @@ type RetiringBadgeProps = {
 
 /** "Retires in N days" (within RETIRING_SOON_DAYS) or "Retired" badge. Icon + text, so it does not rely on colour. Renders nothing otherwise. */
 export default function RetiringBadge({ retirementDate }: RetiringBadgeProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const status = getRetirementStatus(retirementDate);
   if (!status) return null;
 
@@ -27,7 +30,7 @@ export default function RetiringBadge({ retirementDate }: RetiringBadgeProps) {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -52,4 +55,4 @@ const styles = themed(() => StyleSheet.create({
   textRetired: {
     color: Colors.textSecondary,
   },
-}));
+});

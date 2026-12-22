@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import SetCard from '@/components/SetCard';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { LegoSet } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -13,6 +14,8 @@ type SwipeableSetCardProps = {
 
 /** SetCard that swipes left to show "Mark Owned / Move to Wishlist" and "Delete". */
 export default function SwipeableSetCard({ set, onPress }: SwipeableSetCardProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { updateSet, deleteSet } = useSets();
   const isOwned = set.status === 'owned';
 
@@ -66,7 +69,7 @@ export default function SwipeableSetCard({ set, onPress }: SwipeableSetCardProps
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   actions: {
     flexDirection: 'row',
     marginVertical: Spacing.sm,
@@ -91,4 +94,4 @@ const styles = themed(() => StyleSheet.create({
     fontSize: FontSize.sm,
     fontWeight: 'bold',
   },
-}));
+});

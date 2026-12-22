@@ -1,6 +1,7 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import SetImage from '@/components/SetImage';
 import BrickStripe from '@/components/ui/BrickStripe';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +12,8 @@ type SetTileProps = {
 
 /** Small card for the 2-per-row grid view: brick top, square picture, name and price. */
 export default function SetTile({ set, onPress }: SetTileProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const isOwned = set.status === 'owned';
 
   return (
@@ -32,7 +35,7 @@ export default function SetTile({ set, onPress }: SetTileProps) {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   tile: {
     flex: 1,
     // A lone last tile in the grid stays half width instead of stretching across the row.
@@ -66,4 +69,4 @@ const styles = themed(() => StyleSheet.create({
     fontWeight: 'bold',
     marginTop: Spacing.xs,
   },
-}));
+});

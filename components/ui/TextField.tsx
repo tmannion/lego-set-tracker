@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import { View, Text, TextInput, StyleSheet, KeyboardTypeOptions } from 'react-native';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 
 type TextFieldProps = {
   label: string;
@@ -13,6 +14,8 @@ type TextFieldProps = {
 };
 
 export default function TextField({ label, placeholder, value,  onChangeText,  keyboardType = 'default',  optional = false, lineNo = 1, error }: TextFieldProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const isMultiline = lineNo > 1;
 
   return (
@@ -36,7 +39,7 @@ export default function TextField({ label, placeholder, value,  onChangeText,  k
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },
@@ -72,4 +75,4 @@ const styles = themed(() => StyleSheet.create({
     fontSize: FontSize.xs,
     marginTop: Spacing.xs,
   },
-}));
+});

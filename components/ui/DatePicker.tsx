@@ -1,7 +1,8 @@
+import { useThemedStyles } from '@/context/AppearanceContext';
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 
 type DatePickerProps = {
   label: string;
@@ -11,6 +12,7 @@ type DatePickerProps = {
 };
 
 export default function DatePicker({ label, value, onChange, optional = false }: DatePickerProps) {
+  const styles = useThemedStyles(makeStyles);
   const [isVisible, setIsVisible] = useState(false);
 
   const formatDate = (d: Date) => {
@@ -47,7 +49,7 @@ export default function DatePicker({ label, value, onChange, optional = false }:
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },
@@ -77,4 +79,4 @@ const styles = themed(() => StyleSheet.create({
   placeholder: {
     color: Colors.textSecondary,
   },
-}));
+});

@@ -71,8 +71,8 @@ components/
 
 constants/priority.ts      — PRIORITIES: symbol, label, colour
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
-constants/theme.ts         — colour (light + dark palette; Colors and themed() follow the active one), spacing, radius, font size tokens
-context/AppearanceContext.tsx — Match device / Light / Dark setting (saved), switches palette and redraws
+constants/theme.ts         — light + dark palettes (PALETTES), spacing, radius, font size tokens
+context/AppearanceContext.tsx — Match device / Light / Dark (saved); useColors(), useThemedStyles()
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
 lib/gemini.ts              — summarizeReviews() via Gemini generateContent
@@ -171,7 +171,9 @@ error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) are used by `
 
 ## Styles and dark mode
 
-- Write every StyleSheet as `const styles = themed(() => StyleSheet.create({ ... }));`
-  so it follows the light/dark palette. Use `Colors.onAccent` for text on coloured buttons.
+- Styles that use colours: `const makeStyles = (Colors: Palette) => StyleSheet.create({ ... });`
+  outside the component, then `const styles = useThemedStyles(makeStyles);` inside it.
+  Colours in JSX: `const Colors = useColors();`. Both come from `context/AppearanceContext.tsx`.
+- A mode switch repaints screens in place (no reload). Use `Colors.onAccent` for text on coloured buttons.
 - Settings → Appearance: Match device / Light / Dark, saved with `expo-sqlite/kv-store`.
-  Picking one closes Settings, then redraws the app (switching while Settings is open would reopen it).
+  Takes effect straight away.

@@ -1,5 +1,3 @@
-import { Appearance } from 'react-native';
-
 const LightColors = {
   // Backgrounds
   backgroundDark: '#F0F4FF',
@@ -66,37 +64,12 @@ const DarkColors: Palette = {
   border: '#2E3447',
 };
 
-type Palette = { [K in keyof typeof LightColors]: string };
+export type Palette = { [K in keyof typeof LightColors]: string };
 
 export type ColorScheme = 'light' | 'dark';
 
-const PALETTES: Record<ColorScheme, Palette> = { light: LightColors, dark: DarkColors };
-let activeScheme: ColorScheme = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
-
-/** Switch the palette. AppearanceProvider calls this, then redraws the app so every screen picks it up. */
-export function setColorScheme(scheme: ColorScheme) {
-  activeScheme = scheme;
-}
-
-export const getColorScheme = () => activeScheme;
-
-/** Always the colours of the active light/dark palette (reads it on every use). */
-export const Colors: Palette = new Proxy({} as Palette, {
-  get: (_target, key) => PALETTES[activeScheme][key as keyof Palette],
-});
-
-/**
- * StyleSheet that follows the active palette. Use instead of a plain StyleSheet.create:
- *   const styles = themed(() => StyleSheet.create({ ... }));
- * Each palette's styles are built once, the first time they are used.
- */
-export function themed<T extends object>(make: () => T): T {
-  const cache: Partial<Record<ColorScheme, T>> = {};
-  const current = () => (cache[activeScheme] ??= make());
-  return new Proxy({} as T, {
-    get: (_target, key) => current()[key as keyof T],
-  });
-}
+/** Both palettes. Screens read the active one with useColors() / useThemedStyles(). */
+export const PALETTES: Record<ColorScheme, Palette> = { light: LightColors, dark: DarkColors };
 
 export const Spacing = {
   xs: 4,

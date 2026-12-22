@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 import { StatusBar } from 'expo-status-bar';
-import { Colors, themed } from '@/constants/theme';
-import { AppearanceProvider, useAppearance } from '@/context/AppearanceContext';
+import { AppearanceProvider, useAppearance, useColors } from '@/context/AppearanceContext';
 import { SetsProvider } from "@/context/SetsContext";
 import { DATABASE_NAME, migrate } from '@/lib/storage';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
@@ -11,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Everything that draws with the palette. Lives under AppearanceProvider so it redraws on a switch.
 function ThemedApp() {
+  const Colors = useColors();
   const { scheme } = useAppearance();
   // The navigation theme makes native parts (header buttons, tab bar, glass) match light/dark too.
   const navigationTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -52,8 +52,8 @@ export default function RootLayout() {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-}));
+});

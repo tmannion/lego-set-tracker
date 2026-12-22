@@ -1,9 +1,10 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import SetImage from '@/components/SetImage';
 import StoreLinks from '@/components/StoreLinks';
 import PriorityBadge from '@/components/ui/PriorityBadge';
 import RetiringBadge from '@/components/ui/RetiringBadge';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -24,36 +25,44 @@ type DetailRowProps = {
 // Review-summary bullets look like "• Value: ...". Show the label ("Value:") in bold.
 const BULLET_LABEL = /^(•\s*[^:\n]{1,30}:)(.*)$/;
 
-const NotesText = ({ text }: { text: string }) => (
-  <Text style={styles.rowValue}>
-    {text.split('\n').map((line, i, lines) => {
-      const match = line.match(BULLET_LABEL);
-      const end = i < lines.length - 1 ? '\n' : '';
-      return match ? (
-        <Text key={i}>
-          <Text style={styles.bulletLabel}>{match[1]}</Text>
-          {match[2]}
-          {end}
-        </Text>
-      ) : (
-        <Text key={i}>{line + end}</Text>
-      );
-    })}
-  </Text>
-);
+const NotesText = ({ text }: { text: string }) => {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <Text style={styles.rowValue}>
+      {text.split('\n').map((line, i, lines) => {
+        const match = line.match(BULLET_LABEL);
+        const end = i < lines.length - 1 ? '\n' : '';
+        return match ? (
+          <Text key={i}>
+            <Text style={styles.bulletLabel}>{match[1]}</Text>
+            {match[2]}
+            {end}
+          </Text>
+        ) : (
+          <Text key={i}>{line + end}</Text>
+        );
+      })}
+    </Text>
+  );
+};
 
-const DetailRow = ({ label, value, isNotes = false }: DetailRowProps) => (
-  <View style={styles.row}>
-    <Text style={styles.rowLabel}>{label}</Text>
-    {value && isNotes ? (
-      <NotesText text={value} />
-    ) : (
-      <Text style={[styles.rowValue, !value && styles.rowEmpty]}>{value || 'Not set'}</Text>
-    )}
-  </View>
-);
+const DetailRow = ({ label, value, isNotes = false }: DetailRowProps) => {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      {value && isNotes ? (
+        <NotesText text={value} />
+      ) : (
+        <Text style={[styles.rowValue, !value && styles.rowEmpty]}>{value || 'Not set'}</Text>
+      )}
+    </View>
+  );
+};
 
 export default function SetDetails() {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { sets, deleteSet, updateSet } = useSets();
   const set = sets.find((s) => s.id === id);
@@ -161,7 +170,7 @@ export default function SetDetails() {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -286,4 +295,4 @@ const styles = themed(() => StyleSheet.create({
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
-}));
+});

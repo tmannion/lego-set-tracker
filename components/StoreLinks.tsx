@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import { STORES, STORE_SEARCH_URLS } from '@/constants/stores';
-import { Colors, FontSize, Radius, Spacing, themed } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +12,8 @@ type StoreLinksProps = {
 
 /** One button per store that opens its search page for this set (Safari or the store's app). */
 export default function StoreLinks({ setNumber, picked = [] }: StoreLinksProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const open = async (url: string) => {
     try {
       await Linking.openURL(url);
@@ -46,7 +49,7 @@ export default function StoreLinks({ setNumber, picked = [] }: StoreLinksProps) 
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   list: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.md,
@@ -81,4 +84,4 @@ const styles = themed(() => StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: '600',
   },
-}));
+});

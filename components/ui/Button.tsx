@@ -1,5 +1,6 @@
+import { useThemedStyles } from '@/context/AppearanceContext';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { Colors, FontSize, Spacing, Radius, themed } from '@/constants/theme';
+import { FontSize, Spacing, Radius, type Palette } from '@/constants/theme';
 
 type Props = {
   label: string;
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export default function Button({ label, onPress, variant = 'primary' }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const isDanger = variant === 'danger';
 
   return(
@@ -17,7 +19,7 @@ export default function Button({ label, onPress, variant = 'primary' }: Props) {
   );
 }
 
-const styles = themed(() => StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   button: {
     backgroundColor: Colors.accent,
     borderRadius: Radius.md,
@@ -39,4 +41,4 @@ const styles = themed(() => StyleSheet.create({
   dangerText: {
     color: Colors.error,
   },
-}));
+});
