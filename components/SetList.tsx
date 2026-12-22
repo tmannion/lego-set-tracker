@@ -11,6 +11,8 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 
 type SetListProps = {
   status: SetStatus;
+  /** Sort to switch to when it changes (e.g. from the Home screen). */
+  sort?: SortKey;
 };
 
 const EMPTY_TEXT: Record<SetStatus, { title: string; text: string; button: string }> = {
@@ -27,10 +29,17 @@ const EMPTY_TEXT: Record<SetStatus, { title: string; text: string; button: strin
 };
 
 /** The Wishlist or Owned list: cards, a count and total, or a friendly empty message. */
-export default function SetList({ status }: SetListProps) {
+export default function SetList({ status, sort }: SetListProps) {
   const { sets: allSets } = useSets();
   const [query, setQuery] = useState('');
-  const [sortKey, setSortKey] = useState<SortKey>('added');
+  const [sortKey, setSortKey] = useState<SortKey>(sort ?? 'added');
+
+  // When Home opens this tab with a new ?sort=, switch to it (React's "adjust state on prop change").
+  const [lastSort, setLastSort] = useState(sort);
+  if (sort !== lastSort) {
+    setLastSort(sort);
+    if (sort && sort in SORT_LABELS) setSortKey(sort);
+  }
 
   const tabSets = allSets.filter((set) => set.status === status);
   const sets = sortSets(searchSets(tabSets, query), sortKey);

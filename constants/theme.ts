@@ -29,6 +29,14 @@ export const Colors = {
   placeholderBackground: '#E4E9FB',
   placeholderBrick: '#B8C1EC',
 
+  // Home screen brick stripes (LEGO-style colours; blue matches the app icon)
+  brickYellow: '#F5C400',
+  brickYellowDark: '#C99F00',
+  brickBlue: '#1C64D4',
+  brickBlueDark: '#134BA3',
+  brickOrange: '#FF6B35',
+  brickOrangeDark: '#D65022',
+
   // Form errors
   error: '#DC2626',
 

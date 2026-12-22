@@ -40,6 +40,16 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: 'Home',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} color={color as string} size={24} />
+          ),
+          headerRight: () => <HeaderButtons status="wanted" />,
+        }}
+      />
+      <Tabs.Screen
+        name="wishlist"
+        options={{
           title: 'Wishlist',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'heart' : 'heart-outline'} color={color as string} size={24} />
@@ -55,15 +65,6 @@ export default function TabLayout() {
             <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} color={color as string} size={24} />
           ),
           headerRight: () => <HeaderButtons status="owned" />,
-        }}
-      />
-      <Tabs.Screen
-        name="stats"
-        options={{
-          title: 'Stats',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'stats-chart' : 'stats-chart-outline'} color={color as string} size={24} />
-          ),
         }}
       />
     </Tabs>
