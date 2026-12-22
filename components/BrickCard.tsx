@@ -1,3 +1,4 @@
+import BrickStripe from '@/components/ui/BrickStripe';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -26,12 +27,7 @@ export default function BrickCard({ title, icon, color, studColor, summary, deta
 
   return (
     <Pressable style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}: ${summary}`}>
-      <View style={styles.studs}>
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.stud, { backgroundColor: studColor }]} />
-        ))}
-      </View>
-      <View style={[styles.stripe, { backgroundColor: color }]} />
+      <BrickStripe color={color} studColor={studColor} />
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
@@ -56,8 +52,6 @@ export default function BrickCard({ title, icon, color, studColor, summary, deta
   );
 }
 
-const STUD_WIDTH = 28;
-
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.backgroundCard,
@@ -70,21 +64,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 12,
     elevation: 4,
-  },
-  studs: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.sm,
-  },
-  stud: {
-    width: STUD_WIDTH,
-    height: STUD_WIDTH / 3,
-    borderTopLeftRadius: Radius.sm / 2,
-    borderTopRightRadius: Radius.sm / 2,
-  },
-  stripe: {
-    height: Spacing.sm,
   },
   body: {
     padding: Spacing.md,
