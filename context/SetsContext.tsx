@@ -1,4 +1,4 @@
-import { insertSet, loadSets } from '@/lib/storage';
+import { insertSet, loadSets, updateSetRow } from '@/lib/storage';
 import { LegoSet, NewLegoSet } from '@/types/LegoSet';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useContext, useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { Alert } from 'react-native';
 type SetsContextType = {
   sets: LegoSet[];
   addSet: (set: NewLegoSet) => Promise<void>;
+  updateSet: (id: string, set: NewLegoSet) => Promise<void>;
 };
 
 const SetsContext = createContext<SetsContextType | null>(null);
@@ -27,8 +28,14 @@ export function SetsProvider({ children }: { children: React.ReactNode }) {
     setSets((prev) => [...prev, saved]);
   };
 
+  const updateSet = async (id: string, set: NewLegoSet) => {
+    const saved: LegoSet = { ...set, id };
+    await updateSetRow(db, saved);
+    setSets((prev) => prev.map((s) => (s.id === id ? saved : s)));
+  };
+
   return (
-    <SetsContext.Provider value={{ sets, addSet }}>
+    <SetsContext.Provider value={{ sets, addSet, updateSet }}>
       {children}
     </SetsContext.Provider>
   );

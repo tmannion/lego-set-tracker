@@ -50,6 +50,25 @@ export const validateSet = (values: SetFormValues): SetFormErrors => {
   return errors;
 };
 
+// yyyy-mm-dd back to a local Date (new Date('yyyy-mm-dd') would read it as UTC).
+const fromDateString = (date: string) => {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
+/** Fill the form from a saved set (for Edit). */
+export const toFormValues = (set: NewLegoSet): SetFormValues => ({
+  name: set.name,
+  number: String(set.number),
+  theme: set.theme,
+  price: set.price.toFixed(2),
+  pieceCount: String(set.pieceCount),
+  imageUrl: set.imageUrl ?? '',
+  stores: set.stores ?? '',
+  retireDate: set.retirementDate ? fromDateString(set.retirementDate) : null,
+  note: set.note ?? '',
+});
+
 /** Turn valid form values into a set. Call validateSet first. */
 export const toNewSet = (values: SetFormValues): NewLegoSet => ({
   name: values.name.trim(),

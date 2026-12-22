@@ -10,10 +10,11 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 type SetFormProps = {
   submitLabel: string;
   onSubmit: (set: NewLegoSet) => void;
+  initialValues?: SetFormValues;
 };
 
-export default function SetForm({ submitLabel, onSubmit }: SetFormProps) {
-  const [values, setValues] = useState<SetFormValues>(EMPTY_SET_FORM);
+export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM }: SetFormProps) {
+  const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
 
   const update = <K extends keyof SetFormValues>(field: K) => (value: SetFormValues[K]) =>
