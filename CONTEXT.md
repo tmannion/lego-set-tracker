@@ -59,7 +59,9 @@ components/
 constants/stores.ts        — STORES chip list (Smyths IE, Amazon UK, Amazon IE, LEGO.com)
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
-lib/brickset.ts            — lookupSet(number), lookupBarcode(code) via Brickset API v3
+lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
+lib/gemini.ts              — summarizeReviews() via Gemini generateContent
+lib/reviewSummary.ts       — getReviewSummary(): reviews → Gemini → text for Notes
 lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
@@ -132,3 +134,13 @@ not used yet.
 - `getSets` with `setNumber` `{number}-1`. Price is LEGO.com **DE** (the only euro price);
   retire date is `exitDate`, else DE `dateLastAvailable`.
 - The key ships inside the app (`EXPO_PUBLIC_`). Fine for a personal app.
+
+---
+
+## Review summary in Notes (`lib/reviewSummary.ts`)
+
+- After a lookup or scan, if Notes is empty and Brickset says the set has reviews:
+  `getReviews` (1 extra Brickset call) → Gemini summary (~200 words) → Notes.
+- Needs `EXPO_PUBLIC_GEMINI_KEY` in `.env.local` (free key, no billing). Optional
+  `EXPO_PUBLIC_GEMINI_MODEL` (default `gemini-flash-latest`).
+- Never replaces Notes you typed. Status line shows above Notes.

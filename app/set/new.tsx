@@ -36,6 +36,7 @@ export default function NewSet() {
       onSubmit={handleSubmit}
       initialValues={found ? withLookup(EMPTY_SET_FORM, found) : EMPTY_SET_FORM}
       initialMessage={found ? foundMessage(found) : undefined}
+      initialLookup={found ?? undefined}
     />
   );
 }

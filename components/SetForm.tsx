@@ -4,10 +4,11 @@ import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
-import { LookupError, foundMessage, lookupSet } from '@/lib/brickset';
+import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
+import { getReviewSummary } from '@/lib/reviewSummary';
 import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type SetFormProps = {
@@ -15,16 +16,44 @@ type SetFormProps = {
   onSubmit: (set: NewLegoSet) => void;
   initialValues?: SetFormValues;
   initialMessage?: string;
+  /** Set found by the scanner: summarise its reviews into Notes when the form opens. */
+  initialLookup?: SetLookup;
 };
 
-export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage }: SetFormProps) {
+export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage, initialLookup }: SetFormProps) {
   const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [lookupMessage, setLookupMessage] = useState<string | null>(initialMessage ?? null);
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summaryMessage, setSummaryMessage] = useState<string | null>(null);
 
   const update = <K extends keyof SetFormValues>(field: K) => (value: SetFormValues[K]) =>
     setValues((prev) => ({ ...prev, [field]: value }));
+
+  const addReviewSummary = async (found: SetLookup) => {
+    // Notes already typed: leave them, and skip the extra Brickset and Gemini calls.
+    if (values.note.trim()) return;
+    setIsSummarizing(true);
+    setSummaryMessage('Summarising Brickset reviews…');
+    const result = await getReviewSummary(found);
+    const summary = result.summary;
+    if (summary) {
+      // Only fill Notes if it is still empty (you may have typed while waiting).
+      setValues((prev) => (prev.note.trim() ? prev : { ...prev, note: summary }));
+    }
+    setSummaryMessage(result.message);
+    setIsSummarizing(false);
+  };
+
+  // Scanner path: the form opens already filled, so start the summary once.
+  const startedInitial = useRef(false);
+  useEffect(() => {
+    if (initialLookup && !startedInitial.current) {
+      startedInitial.current = true;
+      addReviewSummary(initialLookup);
+    }
+  });
 
   const handleLookup = async () => {
     if (!values.number.trim()) {
@@ -38,6 +67,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
       setValues((prev) => withLookup(prev, found));
       setErrors({});
       setLookupMessage(foundMessage(found));
+      addReviewSummary(found);
     } catch (error) {
       setLookupMessage(error instanceof LookupError ? error.message : 'Lookup failed. Try again.');
     } finally {
@@ -159,6 +189,12 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
           optional={true}
         />
 
+        {summaryMessage && (
+          <View style={styles.summaryRow}>
+            {isSummarizing && <ActivityIndicator size="small" color={Colors.accent} />}
+            <Text style={styles.summaryMessage}>{summaryMessage}</Text>
+          </View>
+        )}
         <TextField
           label="Add Notes"
           placeholder="Add notes about a set"
@@ -214,6 +250,17 @@ const styles = StyleSheet.create({
     color: Colors.backgroundCard,
     fontSize: FontSize.md,
     fontWeight: 'bold',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  summaryMessage: {
+    flex: 1,
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
   },
   lookupMessage: {
     color: Colors.textSecondary,
