@@ -1,6 +1,6 @@
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
-import { Image } from 'expo-image';
+import SetImage from '@/components/SetImage';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type SetCardProps = {
@@ -15,7 +15,7 @@ export default function SetCard({ set, onPress }: SetCardProps) {
     <Pressable style={styles.cardContainer} onPress={onPress} disabled={!onPress}>
       {/* Top section — image with name + subtitle overlaid */}
       <View style={styles.topSection}>
-        {imageUrl && <Image source={{ uri: imageUrl }} style={styles.image} contentFit="cover" transition={200} />}
+        <SetImage uri={imageUrl} compact />
         <View style={styles.textPill}>
           <Text style={styles.setName}>{name}</Text>
           <Text style={styles.numberAndTheme}>#{number} · {theme}</Text>
@@ -84,8 +84,5 @@ const styles = StyleSheet.create({
   pieceCount: {
     color: Colors.textSecondary,
     fontSize: FontSize.sm,
-  },
-  image: {
-    ...StyleSheet.absoluteFill,
   },
 });

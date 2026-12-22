@@ -25,6 +25,10 @@ export const Colors = {
   retiring: '#FF6B35',
   retiringBackground: 'rgba(255, 107, 53, 0.12)',
 
+  // Picture placeholder (soft indigo brick)
+  placeholderBackground: '#E4E9FB',
+  placeholderBrick: '#B8C1EC',
+
   // Form errors
   error: '#DC2626',
 
