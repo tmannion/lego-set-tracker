@@ -22,7 +22,8 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 
 | Area | State |
 |------|-------|
-| Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
+| Home (`app/(tabs)/index.tsx`) | Brick cards linking to Wishlist / Owned, Retiring soon card, fun facts |
+| Wishlist (`app/(tabs)/wishlist.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Look up | Set Number + **Look up** fills name, theme, pieces, € price, image, retire date from Brickset |
 | Scan | Barcode icon in Wishlist header → camera → filled Add form (EAN/UPC via Brickset `query`) |
@@ -38,8 +39,9 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 app/
   _layout.tsx              — root Stack, wraps everything in SetsProvider
   (tabs)/
-    _layout.tsx            — Wishlist / Owned tabs; Scan and + in each header
-    index.tsx              — Wishlist tab (SetList status="wanted")
+    _layout.tsx            — Home / Wishlist / Owned tabs; Scan and + in each header
+    index.tsx              — Home tab: brick cards (Wishlist, Owned, Retiring soon) + fun facts
+    wishlist.tsx           — Wishlist tab (SetList status="wanted"; ?sort= from Home)
     owned.tsx              — Owned tab (SetList status="owned")
   scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
@@ -48,6 +50,7 @@ app/
     [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
 components/
+  BrickCard.tsx            — Home card: LEGO-brick stripe, totals, up to 4 set pictures
   SetList.tsx              — list for one status: search, sort chips, cards, count + total, empty message
   SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
