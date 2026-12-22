@@ -1,8 +1,7 @@
+import SetImage from '@/components/SetImage';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -75,11 +74,7 @@ export default function SetDetails() {
       />
 
       <View style={styles.imageBox}>
-        {set.imageUrl ? (
-          <Image source={{ uri: set.imageUrl }} style={styles.image} contentFit="contain" transition={200} />
-        ) : (
-          <Ionicons name="cube-outline" size={64} color={Colors.textSecondary} />
-        )}
+        <SetImage uri={set.imageUrl} contentFit="contain" />
       </View>
 
       <Text style={styles.name}>{set.name}</Text>
@@ -137,9 +132,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     marginBottom: Spacing.md,
-  },
-  image: {
-    ...StyleSheet.absoluteFill,
   },
   name: {
     color: Colors.textPrimary,

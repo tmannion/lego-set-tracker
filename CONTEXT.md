@@ -46,7 +46,8 @@ app/
 
 components/
   SetCard.tsx              — card: image (expo-image), name/theme pill, price, pieces
-  SetForm.tsx              — the set form (Add now, Edit later)
+  SetForm.tsx              — the set form (Add and Edit)
+  SetImage.tsx             — set picture with brick placeholder (no image / load failed)
   ui/
     TextField.tsx          — labelled TextInput with optional error text
     Button.tsx             — reusable button (primary / danger)
