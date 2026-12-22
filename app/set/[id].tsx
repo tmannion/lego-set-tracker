@@ -1,5 +1,6 @@
 import SetImage from '@/components/SetImage';
 import StoreLinks from '@/components/StoreLinks';
+import PriorityBadge from '@/components/ui/PriorityBadge';
 import RetiringBadge from '@/components/ui/RetiringBadge';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
@@ -109,6 +110,7 @@ export default function SetDetails() {
       <Text style={styles.name}>{set.name}</Text>
       <Text style={styles.subtitle}>#{set.number} · {set.theme}</Text>
       <View style={styles.badgeRow}>
+        {set.status === 'wanted' && <PriorityBadge priority={set.priority} />}
         <RetiringBadge retirementDate={set.retirementDate} />
         {set.status === 'owned' && (
           <View style={styles.ownedTag}>

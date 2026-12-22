@@ -1,5 +1,6 @@
 import Button from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
+import PrioritySelector from '@/components/ui/PrioritySelector';
 import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
@@ -128,6 +129,11 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
             );
           })}
         </View>
+
+        {/* Priority only matters for sets you still want */}
+        {values.status === 'wanted' && (
+          <PrioritySelector value={values.priority} onChange={update('priority')} />
+        )}
 
         {/* Set Number + Look up: type a number, tap Look up, the rest fills in */}
         <View style={styles.lookupRow}>
