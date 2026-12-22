@@ -10,7 +10,7 @@ MVP goal: a first prototype that is nice to use and keeps your sets after
 the app closes. Later ideas (owned sets, store price lookups, alerts) are
 out of scope for the MVP.
 
-App name: **Brick List** (icon: orange brick with a heart on indigo; redraw with `scripts/make_icons.py`).
+App name: **Brick List**. Icon: `assets/images/icon.png` (yellow brick + checklist on blue); splash, favicon and Android icons are cut from it.
 
 Built with: Expo SDK 58, Expo Router, React Native 0.88, TypeScript, Expo Go.
 
