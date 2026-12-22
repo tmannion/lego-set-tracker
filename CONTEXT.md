@@ -38,9 +38,10 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 app/
   _layout.tsx              — root Stack, wraps everything in SetsProvider
   (tabs)/
-    _layout.tsx            — Wishlist / Owned tabs; Scan and + in each header
+    _layout.tsx            — Wishlist / Owned / Stats tabs; Scan and + on the first two
     index.tsx              — Wishlist tab (SetList status="wanted")
     owned.tsx              — Owned tab (SetList status="owned")
+    stats.tsx              — Stats tab: sets, value, pieces for Wishlist / Owned / All
   scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save; ?prefill= from the scanner

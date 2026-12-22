@@ -57,6 +57,15 @@ export default function TabLayout() {
           headerRight: () => <HeaderButtons status="owned" />,
         }}
       />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: 'Stats',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'stats-chart' : 'stats-chart-outline'} color={color as string} size={24} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
