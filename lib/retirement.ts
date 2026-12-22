@@ -8,11 +8,16 @@ export type RetirementStatus = 'retired' | 'soon' | null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Whole days from today until the retire date (0 = today, negative = already passed). */
+export function getDaysLeft(retirementDate: string, today: Date = new Date()): number {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((fromDateString(retirementDate).getTime() - start.getTime()) / DAY_MS);
+}
+
 /** "retired" if the date has passed, "soon" if it is within RETIRING_SOON_DAYS, else null. */
 export function getRetirementStatus(retirementDate?: string, today: Date = new Date()): RetirementStatus {
   if (!retirementDate) return null;
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const days = Math.round((fromDateString(retirementDate).getTime() - start.getTime()) / DAY_MS);
+  const days = getDaysLeft(retirementDate, today);
   if (days < 0) return 'retired';
   if (days <= RETIRING_SOON_DAYS) return 'soon';
   return null;

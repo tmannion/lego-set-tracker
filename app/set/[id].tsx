@@ -129,6 +129,11 @@ export default function SetDetails() {
           <Text style={styles.statValue}>{set.pieceCount.toLocaleString()}</Text>
           <Text style={styles.statLabel}>Pieces</Text>
         </View>
+        <View style={styles.stat}>
+          {/* 3 decimals: most sets cost under €0.10 a piece, so 2 would hide the difference */}
+          <Text style={styles.statValue}>{set.pieceCount > 0 ? `€${(set.price / set.pieceCount).toFixed(3)}` : '-'}</Text>
+          <Text style={styles.statLabel}>Per piece</Text>
+        </View>
       </View>
 
       <View style={styles.card}>
