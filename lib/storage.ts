@@ -1,10 +1,11 @@
-import { LegoSet } from '@/types/LegoSet';
+import { LegoSet, SetStatus } from '@/types/LegoSet';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 export const DATABASE_NAME = 'sets.db';
 
 type SetRow = {
   id: string;
+  status: string;
   name: string;
   number: number;
   theme: string;
@@ -16,7 +17,7 @@ type SetRow = {
   note: string | null;
 };
 
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 /** Create or upgrade the tables. Runs once when the app opens the database. */
 export async function migrate(db: SQLiteDatabase) {
@@ -44,6 +45,12 @@ export async function migrate(db: SQLiteDatabase) {
     version = 1;
   }
 
+  if (version === 1) {
+    // #9: owned sets. Every set saved before this was on the wishlist.
+    await db.execAsync(`ALTER TABLE sets ADD COLUMN status TEXT NOT NULL DEFAULT 'wanted';`);
+    version = 2;
+  }
+
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }
 
@@ -63,6 +70,7 @@ const storesToText = (stores?: string[]) => (stores && stores.length > 0 ? JSON.
 
 const fromRow = (row: SetRow): LegoSet => ({
   id: row.id,
+  status: (row.status === 'owned' ? 'owned' : 'wanted') as SetStatus,
   name: row.name,
   number: row.number,
   theme: row.theme,
@@ -81,9 +89,10 @@ export async function loadSets(db: SQLiteDatabase): Promise<LegoSet[]> {
 
 export async function insertSet(db: SQLiteDatabase, set: LegoSet) {
   await db.runAsync(
-    `INSERT INTO sets (id, name, number, theme, price, piece_count, image_url, stores, retirement_date, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO sets (id, status, name, number, theme, price, piece_count, image_url, stores, retirement_date, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     set.id,
+    set.status,
     set.name,
     set.number,
     set.theme,
@@ -99,8 +108,9 @@ export async function insertSet(db: SQLiteDatabase, set: LegoSet) {
 
 export async function updateSetRow(db: SQLiteDatabase, set: LegoSet) {
   await db.runAsync(
-    `UPDATE sets SET name = ?, number = ?, theme = ?, price = ?, piece_count = ?, image_url = ?, stores = ?, retirement_date = ?, note = ?
+    `UPDATE sets SET status = ?, name = ?, number = ?, theme = ?, price = ?, piece_count = ?, image_url = ?, stores = ?, retirement_date = ?, note = ?
      WHERE id = ?`,
+    set.status,
     set.name,
     set.number,
     set.theme,

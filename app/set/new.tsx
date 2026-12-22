@@ -18,8 +18,10 @@ const parsePrefill = (prefill?: string): SetLookup | null => {
 
 export default function NewSet() {
   const { addSet } = useSets();
-  const { prefill } = useLocalSearchParams<{ prefill?: string }>();
+  const { prefill, status } = useLocalSearchParams<{ prefill?: string; status?: string }>();
   const found = parsePrefill(prefill);
+  // + on the Owned tab opens this with ?status=owned; everything else starts on the wishlist.
+  const start = { ...EMPTY_SET_FORM, status: status === 'owned' ? ('owned' as const) : ('wanted' as const) };
 
   const handleSubmit = async (set: NewLegoSet) => {
     try {
@@ -32,9 +34,9 @@ export default function NewSet() {
 
   return (
     <SetForm
-      submitLabel="Add to Wishlist"
+      submitLabel="Add Set"
       onSubmit={handleSubmit}
-      initialValues={found ? withLookup(EMPTY_SET_FORM, found) : EMPTY_SET_FORM}
+      initialValues={found ? withLookup(start, found) : start}
       initialMessage={found ? foundMessage(found) : undefined}
       initialLookup={found ?? undefined}
     />

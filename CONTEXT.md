@@ -38,8 +38,9 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 app/
   _layout.tsx              — root Stack, wraps everything in SetsProvider
   (tabs)/
-    _layout.tsx            — tabs (bar hidden while there is one tab); header + button
-    index.tsx              — Wishlist (FlatList of SetCards)
+    _layout.tsx            — Wishlist / Owned tabs; Scan and + in each header
+    index.tsx              — Wishlist tab (SetList status="wanted")
+    owned.tsx              — Owned tab (SetList status="owned")
   scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save; ?prefill= from the scanner
@@ -47,6 +48,7 @@ app/
     [id]/edit.tsx          — Edit Set modal, SetForm filled from the saved set
 
 components/
+  SetList.tsx              — list for one status: cards, count + total, empty message
   SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
@@ -78,6 +80,7 @@ types/LegoSet.ts           — LegoSet / NewLegoSet types
 ```ts
 export type LegoSet = {
   id: string;
+  status: 'wanted' | 'owned'; // database v2 (#9); older sets are 'wanted'
   name: string;
   number: number;
   theme: string;

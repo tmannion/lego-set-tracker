@@ -4,6 +4,7 @@ import RetiringBadge from '@/components/ui/RetiringBadge';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -53,7 +54,7 @@ const DetailRow = ({ label, value, isNotes = false }: DetailRowProps) => (
 
 export default function SetDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { sets, deleteSet } = useSets();
+  const { sets, deleteSet, updateSet } = useSets();
   const set = sets.find((s) => s.id === id);
 
   const confirmDelete = (setId: string, name: string) => {
@@ -109,6 +110,12 @@ export default function SetDetails() {
       <Text style={styles.subtitle}>#{set.number} · {set.theme}</Text>
       <View style={styles.badgeRow}>
         <RetiringBadge retirementDate={set.retirementDate} />
+        {set.status === 'owned' && (
+          <View style={styles.ownedTag}>
+            <Ionicons name="checkmark-circle" size={13} color={Colors.accent} />
+            <Text style={styles.ownedText}>Owned</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.stats}>
@@ -131,6 +138,17 @@ export default function SetDetails() {
       <Text style={styles.sectionTitle}>Shop</Text>
       <StoreLinks setNumber={set.number} picked={set.stores} />
 
+      <Button
+        label={set.status === 'wanted' ? 'Mark as Owned' : 'Move to Wishlist'}
+        onPress={async () => {
+          const { id: setId, ...rest } = set;
+          try {
+            await updateSet(setId, { ...rest, status: set.status === 'wanted' ? 'owned' : 'wanted' });
+          } catch (error) {
+            Alert.alert('Could not update the set', String(error));
+          }
+        }}
+      />
       <Button label="Delete Set" variant="danger" onPress={() => confirmDelete(set.id, set.name)} />
     </ScrollView>
   );
@@ -223,7 +241,25 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontSize: FontSize.md,
   },
+  ownedTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: Colors.accent,
+    backgroundColor: Colors.placeholderBackground,
+  },
+  ownedText: {
+    color: Colors.accent,
+    fontSize: FontSize.xs,
+    fontWeight: 'bold',
+  },
   badgeRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
     marginTop: -Spacing.sm,
     marginBottom: Spacing.md,
   },

@@ -1,8 +1,9 @@
 import type { SetLookup } from '@/lib/brickset';
-import { NewLegoSet } from '@/types/LegoSet';
+import { NewLegoSet, SetStatus } from '@/types/LegoSet';
 
 /** Raw text from the set form, before it is turned into a set. */
 export type SetFormValues = {
+  status: SetStatus;
   name: string;
   number: string;
   theme: string;
@@ -17,6 +18,7 @@ export type SetFormValues = {
 export type SetFormErrors = Partial<Record<'name' | 'number' | 'price' | 'theme' | 'pieceCount', string>>;
 
 export const EMPTY_SET_FORM: SetFormValues = {
+  status: 'wanted',
   name: '',
   number: '',
   theme: '',
@@ -59,6 +61,7 @@ export const fromDateString = (date: string) => {
 
 /** Fill the form from a saved set (for Edit). */
 export const toFormValues = (set: NewLegoSet): SetFormValues => ({
+  status: set.status,
   name: set.name,
   number: String(set.number),
   theme: set.theme,
@@ -84,6 +87,7 @@ export const withLookup = (values: SetFormValues, found: SetLookup): SetFormValu
 
 /** Turn valid form values into a set. Call validateSet first. */
 export const toNewSet = (values: SetFormValues): NewLegoSet => ({
+  status: values.status,
   name: values.name.trim(),
   number: parseInt(values.number, 10),
   theme: values.theme.trim(),
