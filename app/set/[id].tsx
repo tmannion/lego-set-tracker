@@ -14,12 +14,38 @@ const formatDate = (date: string) => {
 type DetailRowProps = {
   label: string;
   value?: string;
+  isNotes?: boolean;
 };
 
-const DetailRow = ({ label, value }: DetailRowProps) => (
+// Review-summary bullets look like "• Value: ...". Show the label ("Value:") in bold.
+const BULLET_LABEL = /^(•\s*[^:\n]{1,30}:)(.*)$/;
+
+const NotesText = ({ text }: { text: string }) => (
+  <Text style={styles.rowValue}>
+    {text.split('\n').map((line, i, lines) => {
+      const match = line.match(BULLET_LABEL);
+      const end = i < lines.length - 1 ? '\n' : '';
+      return match ? (
+        <Text key={i}>
+          <Text style={styles.bulletLabel}>{match[1]}</Text>
+          {match[2]}
+          {end}
+        </Text>
+      ) : (
+        <Text key={i}>{line + end}</Text>
+      );
+    })}
+  </Text>
+);
+
+const DetailRow = ({ label, value, isNotes = false }: DetailRowProps) => (
   <View style={styles.row}>
     <Text style={styles.rowLabel}>{label}</Text>
-    <Text style={[styles.rowValue, !value && styles.rowEmpty]}>{value || 'Not set'}</Text>
+    {value && isNotes ? (
+      <NotesText text={value} />
+    ) : (
+      <Text style={[styles.rowValue, !value && styles.rowEmpty]}>{value || 'Not set'}</Text>
+    )}
   </View>
 );
 
@@ -94,7 +120,7 @@ export default function SetDetails() {
       <View style={styles.card}>
         <DetailRow label="Retire date" value={set.retirementDate ? formatDate(set.retirementDate) : undefined} />
         <DetailRow label="Stores" value={set.stores?.join(', ')} />
-        <DetailRow label="Notes" value={set.note} />
+        <DetailRow label="Notes" value={set.note} isNotes />
       </View>
 
       <Button label="Delete Set" variant="danger" onPress={() => confirmDelete(set.id, set.name)} />
@@ -188,6 +214,9 @@ const styles = StyleSheet.create({
   rowValue: {
     color: Colors.textPrimary,
     fontSize: FontSize.md,
+  },
+  bulletLabel: {
+    fontWeight: 'bold',
   },
   rowEmpty: {
     color: Colors.textSecondary,

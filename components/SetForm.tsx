@@ -4,10 +4,12 @@ import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
-import { LookupError, foundMessage, lookupSet } from '@/lib/brickset';
+import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
+import { getReviewSummary, getReviewSummaryForNumber } from '@/lib/reviewSummary';
+import { hasGeminiKey } from '@/lib/gemini';
 import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type SetFormProps = {
@@ -15,16 +17,57 @@ type SetFormProps = {
   onSubmit: (set: NewLegoSet) => void;
   initialValues?: SetFormValues;
   initialMessage?: string;
+  /** Set found by the scanner: summarise its reviews into Notes when the form opens. */
+  initialLookup?: SetLookup;
 };
 
-export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage }: SetFormProps) {
+export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage, initialLookup }: SetFormProps) {
   const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [lookupMessage, setLookupMessage] = useState<string | null>(initialMessage ?? null);
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summaryMessage, setSummaryMessage] = useState<string | null>(null);
 
   const update = <K extends keyof SetFormValues>(field: K) => (value: SetFormValues[K]) =>
     setValues((prev) => ({ ...prev, [field]: value }));
+
+  const addReviewSummary = async (found: SetLookup) => {
+    // Notes already typed: leave them, and skip the extra Brickset and Gemini calls.
+    if (values.note.trim()) return;
+    setIsSummarizing(true);
+    setSummaryMessage('Summarising Brickset reviews…');
+    const result = await getReviewSummary(found);
+    const summary = result.summary;
+    if (summary) {
+      // Only fill Notes if it is still empty (you may have typed while waiting).
+      setValues((prev) => (prev.note.trim() ? prev : { ...prev, note: summary }));
+    }
+    setSummaryMessage(result.message);
+    setIsSummarizing(false);
+  };
+
+  // Summarise reviews button: only needs the set number. Adds below any Notes already typed.
+  const handleSummarizeOnly = async () => {
+    setIsSummarizing(true);
+    setSummaryMessage('Summarising Brickset reviews…');
+    const result = await getReviewSummaryForNumber(values.number);
+    const summary = result.summary;
+    if (summary) {
+      setValues((prev) => ({ ...prev, note: prev.note.trim() ? `${prev.note.trim()}\n\n${summary}` : summary }));
+    }
+    setSummaryMessage(result.message);
+    setIsSummarizing(false);
+  };
+
+  // Scanner path: the form opens already filled, so start the summary once.
+  const startedInitial = useRef(false);
+  useEffect(() => {
+    if (initialLookup && !startedInitial.current) {
+      startedInitial.current = true;
+      addReviewSummary(initialLookup);
+    }
+  });
 
   const handleLookup = async () => {
     if (!values.number.trim()) {
@@ -38,6 +81,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
       setValues((prev) => withLookup(prev, found));
       setErrors({});
       setLookupMessage(foundMessage(found));
+      addReviewSummary(found);
     } catch (error) {
       setLookupMessage(error instanceof LookupError ? error.message : 'Lookup failed. Try again.');
     } finally {
@@ -159,6 +203,22 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
           optional={true}
         />
 
+        {hasGeminiKey() && (
+          <Pressable
+            style={[styles.summaryButton, isSummarizing && styles.lookupButtonBusy]}
+            onPress={handleSummarizeOnly}
+            disabled={isSummarizing}
+            accessibilityLabel="Summarise Brickset reviews into Notes"
+          >
+            <Text style={styles.summaryButtonText}>Summarise reviews</Text>
+          </Pressable>
+        )}
+        {summaryMessage && (
+          <View style={styles.summaryRow}>
+            {isSummarizing && <ActivityIndicator size="small" color={Colors.accent} />}
+            <Text style={styles.summaryMessage}>{summaryMessage}</Text>
+          </View>
+        )}
         <TextField
           label="Add Notes"
           placeholder="Add notes about a set"
@@ -214,6 +274,31 @@ const styles = StyleSheet.create({
     color: Colors.backgroundCard,
     fontSize: FontSize.md,
     fontWeight: 'bold',
+  },
+  summaryButton: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 2,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.accent,
+    marginBottom: Spacing.sm,
+  },
+  summaryButtonText: {
+    color: Colors.accent,
+    fontSize: FontSize.sm,
+    fontWeight: '600',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  summaryMessage: {
+    flex: 1,
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
   },
   lookupMessage: {
     color: Colors.textSecondary,

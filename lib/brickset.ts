@@ -1,6 +1,6 @@
 // Brickset API v3: https://brickset.com/article/52664/api-version-3-documentation
 
-const API_URL = 'https://brickset.com/api/v3.asmx/getSets';
+const API_URL = 'https://brickset.com/api/v3.asmx';
 const API_KEY = process.env.EXPO_PUBLIC_BRICKSET_KEY;
 
 /** What a lookup can fill in on the set form. Missing values stay undefined. */
@@ -12,6 +12,8 @@ export type SetLookup = {
   price?: number;
   imageUrl?: string;
   retirementDate?: string; // yyyy-mm-dd
+  setId?: number; // Brickset's own id, needed to fetch reviews
+  reviewCount?: number;
 };
 
 // Only the fields of Brickset's `sets` class that we read.
@@ -21,6 +23,8 @@ type BricksetPrice = {
 };
 
 type BricksetSet = {
+  setID?: number;
+  reviewCount?: number;
   number: string;
   name: string;
   theme: string;
@@ -31,11 +35,25 @@ type BricksetSet = {
   barcode?: { EAN?: string | null; UPC?: string | null };
 };
 
+type BricksetReview = {
+  title?: string;
+  review?: string; // HTML when HTML is true
+  rating?: { overall?: number };
+};
+
 type BricksetResponse = {
   status: 'success' | 'error';
   message?: string;
   matches?: number;
   sets?: BricksetSet[];
+  reviews?: BricksetReview[];
+};
+
+/** One review as plain text, ready to summarise. */
+export type SetReview = {
+  title: string;
+  rating?: number; // overall, out of 5
+  text: string;
 };
 
 export class LookupError extends Error {}
@@ -47,25 +65,21 @@ export const foundMessage = (found: SetLookup) =>
 // "2026-12-31T00:00:00Z" -> "2026-12-31"
 const toDay = (date?: string | null) => (date ? date.slice(0, 10) : undefined);
 
-// Send one getSets search and return the matching sets.
-async function getSets(params: Record<string, string>): Promise<BricksetSet[]> {
+// Call one Brickset API method (POST form) and return its reply.
+async function callBrickset(method: string, params: Record<string, string>): Promise<BricksetResponse> {
   if (!API_KEY) {
     throw new LookupError('No Brickset key. Add EXPO_PUBLIC_BRICKSET_KEY to .env.local and restart Expo.');
   }
 
   // Built by hand: React Native's URLSearchParams has gaps on some versions.
-  const fields: Record<string, string> = {
-    apiKey: API_KEY,
-    userHash: '',
-    params: JSON.stringify(params),
-  };
+  const fields: Record<string, string> = { apiKey: API_KEY, ...params };
   const body = Object.entries(fields)
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&');
 
   let data: BricksetResponse;
   try {
-    const response = await fetch(API_URL, {
+    const response = await fetch(`${API_URL}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
@@ -78,7 +92,37 @@ async function getSets(params: Record<string, string>): Promise<BricksetSet[]> {
   if (data.status !== 'success') {
     throw new LookupError(`Brickset: ${data.message ?? 'unknown error'}`);
   }
+  return data;
+}
+
+// Send one getSets search and return the matching sets.
+async function getSets(params: Record<string, string>): Promise<BricksetSet[]> {
+  const data = await callBrickset('getSets', { userHash: '', params: JSON.stringify(params) });
   return data.sets ?? [];
+}
+
+// Review text arrives as HTML. Keep the words, drop the tags.
+const htmlToText = (html: string) =>
+  html
+    .replace(/<br\s*\/?>|<\/p>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+/** Fetch a set's Brickset reviews as plain text. Uses one Brickset call. */
+export async function getReviews(setId: number): Promise<SetReview[]> {
+  const data = await callBrickset('getReviews', { setID: String(setId) });
+  return (data.reviews ?? []).map((review) => ({
+    title: review.title ?? '',
+    rating: review.rating?.overall,
+    text: htmlToText(review.review ?? ''),
+  }));
 }
 
 const toLookup = (set: BricksetSet): SetLookup => {
@@ -93,6 +137,8 @@ const toLookup = (set: BricksetSet): SetLookup => {
     price: euro?.retailPrice ?? undefined,
     imageUrl: set.image?.imageURL ?? undefined,
     retirementDate: toDay(set.exitDate) ?? toDay(euro?.dateLastAvailable),
+    setId: set.setID,
+    reviewCount: set.reviewCount,
   };
 };
 
