@@ -51,7 +51,7 @@ export const validateSet = (values: SetFormValues): SetFormErrors => {
 };
 
 // yyyy-mm-dd back to a local Date (new Date('yyyy-mm-dd') would read it as UTC).
-const fromDateString = (date: string) => {
+export const fromDateString = (date: string) => {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(year, month - 1, day);
 };

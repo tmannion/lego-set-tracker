@@ -1,11 +1,12 @@
 import Button from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
 import TextField from '@/components/ui/TextField';
-import { Colors, Spacing } from '@/constants/theme';
-import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet } from '@/lib/validateSet';
+import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { LookupError, lookupSet } from '@/lib/brickset';
+import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, fromDateString, toNewSet, validateSet } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type SetFormProps = {
   submitLabel: string;
@@ -16,9 +17,39 @@ type SetFormProps = {
 export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM }: SetFormProps) {
   const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState<string | null>(null);
 
   const update = <K extends keyof SetFormValues>(field: K) => (value: SetFormValues[K]) =>
     setValues((prev) => ({ ...prev, [field]: value }));
+
+  const handleLookup = async () => {
+    if (!values.number.trim()) {
+      setLookupMessage('Type a set number first.');
+      return;
+    }
+    setIsLookingUp(true);
+    setLookupMessage(null);
+    try {
+      const found = await lookupSet(values.number);
+      // Fill only what Brickset knows; keep the rest as typed.
+      setValues((prev) => ({
+        ...prev,
+        name: found.name,
+        theme: found.theme,
+        pieceCount: found.pieceCount !== undefined ? String(found.pieceCount) : prev.pieceCount,
+        price: found.price !== undefined ? found.price.toFixed(2) : prev.price,
+        imageUrl: found.imageUrl ?? prev.imageUrl,
+        retireDate: found.retirementDate ? fromDateString(found.retirementDate) : prev.retireDate,
+      }));
+      setErrors({});
+      setLookupMessage(found.price === undefined ? 'Found it. No euro price on Brickset, so add one.' : 'Found it. Check the details below.');
+    } catch (error) {
+      setLookupMessage(error instanceof LookupError ? error.message : 'Lookup failed. Try again.');
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   const handleSubmit = () => {
     const found = validateSet(values);
@@ -29,6 +60,33 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {/* Set Number + Look up: type a number, tap Look up, the rest fills in */}
+      <View style={styles.lookupRow}>
+        <View style={styles.rowHalf}>
+          <TextField
+            label="Set Number *"
+            placeholder="e.g. 10307"
+            value={values.number}
+            onChangeText={update('number')}
+            error={errors.number}
+            keyboardType="numeric"
+          />
+        </View>
+        <Pressable
+          style={[styles.lookupButton, isLookingUp && styles.lookupButtonBusy]}
+          onPress={handleLookup}
+          disabled={isLookingUp}
+          accessibilityLabel="Look up set details"
+        >
+          {isLookingUp ? (
+            <ActivityIndicator color={Colors.backgroundCard} />
+          ) : (
+            <Text style={styles.lookupButtonText}>Look up</Text>
+          )}
+        </Pressable>
+      </View>
+      {lookupMessage && <Text style={styles.lookupMessage}>{lookupMessage}</Text>}
+
       <TextField
         label="Set Name *"
         placeholder="e.g. Eiffel Tower"
@@ -40,23 +98,23 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
       <View style={styles.row}>
         <View style={styles.rowHalf}>
           <TextField
-            label="Set Number *"
-            placeholder="e.g. 10307"
-            value={values.number}
-            onChangeText={update('number')}
-            error={errors.number}
-            keyboardType="numeric"
-          />
-        </View>
-        <View style={styles.rowSpacer} />
-        <View style={styles.rowHalf}>
-          <TextField
             label="Price (€) *"
             placeholder="0.00"
             value={values.price}
             onChangeText={update('price')}
             error={errors.price}
             keyboardType="decimal-pad"
+          />
+        </View>
+        <View style={styles.rowSpacer} />
+        <View style={styles.rowHalf}>
+          <TextField
+            label="Piece Count *"
+            placeholder="e.g. 10001"
+            value={values.pieceCount}
+            onChangeText={update('pieceCount')}
+            error={errors.pieceCount}
+            keyboardType="numeric"
           />
         </View>
       </View>
@@ -73,13 +131,11 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
         </View>
         <View style={styles.rowSpacer} />
         <View style={styles.rowHalf}>
-          <TextField
-            label="Piece Count *"
-            placeholder="e.g. 10001"
-            value={values.pieceCount}
-            onChangeText={update('pieceCount')}
-            error={errors.pieceCount}
-            keyboardType="numeric"
+          <DatePicker
+            label="Retire Date"
+            value={values.retireDate}
+            onChange={update('retireDate')}
+            optional={true}
           />
         </View>
       </View>
@@ -92,26 +148,13 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
         optional={true}
       />
 
-      <View style={styles.row}>
-        <View style={styles.rowHalf}>
-          <TextField
-            label="Available Stores"
-            placeholder="e.g. Smyths"
-            value={values.stores}
-            onChangeText={update('stores')}
-            optional={true}
-          />
-        </View>
-        <View style={styles.rowSpacer} />
-        <View style={styles.rowHalf}>
-          <DatePicker
-            label="Retire Date"
-            value={values.retireDate}
-            onChange={update('retireDate')}
-            optional={true}
-          />
-        </View>
-      </View>
+      <TextField
+        label="Available Stores"
+        placeholder="e.g. Smyths"
+        value={values.stores}
+        onChangeText={update('stores')}
+        optional={true}
+      />
 
       <TextField
         label="Add Notes"
@@ -144,5 +187,34 @@ const styles = StyleSheet.create({
   },
   rowSpacer: {
     width: Spacing.md,
+  },
+  lookupRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.md,
+  },
+  lookupButton: {
+    // Lines the button up with the input box, below the field label.
+    marginTop: FontSize.sm + Spacing.xs + 4,
+    minHeight: 44,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lookupButtonBusy: {
+    opacity: 0.7,
+  },
+  lookupButtonText: {
+    color: Colors.backgroundCard,
+    fontSize: FontSize.md,
+    fontWeight: 'bold',
+  },
+  lookupMessage: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.md,
   },
 });

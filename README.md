@@ -17,6 +17,7 @@ Then:
 
 ```bash
 npm install
+cp .env.example .env.local   # add your free Brickset key for set lookup
 npx expo start
 ```
 

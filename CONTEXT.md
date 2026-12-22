@@ -22,6 +22,7 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 |------|-------|
 | Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
+| Look up | Set Number + **Look up** fills name, theme, pieces, € price, image, retire date from Brickset |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit | Details screen → Edit → Save Changes |
 | Delete | Details screen → Delete Set → confirm |
@@ -51,6 +52,7 @@ components/
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
+lib/brickset.ts            — lookupSet(number) via Brickset API v3
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
@@ -112,3 +114,13 @@ not used yet.
   modal with Done/Cancel.
 - `.npmrc` pins the public npm registry so the lockfile never points at a
   work registry.
+
+---
+
+## Brickset lookup (`lib/brickset.ts`)
+
+- Needs a free key from https://brickset.com/tools/webservices/requestkey in
+  `.env.local` as `EXPO_PUBLIC_BRICKSET_KEY` (see `.env.example`). Restart Expo after adding it.
+- `getSets` with `setNumber` `{number}-1`. Price is LEGO.com **DE** (the only euro price);
+  retire date is `exitDate`, else DE `dateLastAvailable`.
+- The key ships inside the app (`EXPO_PUBLIC_`). Fine for a personal app.
