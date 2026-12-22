@@ -1,5 +1,6 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
-import { getRetirementStatus } from '@/lib/retirement';
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
+import { getDaysLeft, getRetirementStatus } from '@/lib/retirement';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -7,12 +8,16 @@ type RetiringBadgeProps = {
   retirementDate?: string;
 };
 
-/** "Retiring soon" or "Retired" badge. Icon + text, so it does not rely on colour. Renders nothing otherwise. */
+/** "Retires in N days" (within RETIRING_SOON_DAYS) or "Retired" badge. Icon + text, so it does not rely on colour. Renders nothing otherwise. */
 export default function RetiringBadge({ retirementDate }: RetiringBadgeProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const status = getRetirementStatus(retirementDate);
   if (!status) return null;
 
   const isRetired = status === 'retired';
+  const days = retirementDate ? getDaysLeft(retirementDate) : 0;
+  const soonText = days === 0 ? 'Retires today' : days === 1 ? 'Retires tomorrow' : `Retires in ${days} days`;
   return (
     <View style={[styles.badge, isRetired && styles.badgeRetired]}>
       <Ionicons
@@ -20,12 +25,12 @@ export default function RetiringBadge({ retirementDate }: RetiringBadgeProps) {
         size={13}
         color={isRetired ? Colors.textSecondary : Colors.retiring}
       />
-      <Text style={[styles.text, isRetired && styles.textRetired]}>{isRetired ? 'Retired' : 'Retiring soon'}</Text>
+      <Text style={[styles.text, isRetired && styles.textRetired]}>{isRetired ? 'Retired' : soonText}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,8 @@
-import SetCard from '@/components/SetCard';
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
+import SetTile from '@/components/SetTile';
+import SwipeableSetCard from '@/components/SwipeableSetCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { SORT_LABELS, SortKey, searchSets, sortSets } from '@/lib/sortSets';
 import { SetStatus } from '@/types/LegoSet';
@@ -30,6 +32,8 @@ const EMPTY_TEXT: Record<SetStatus, { title: string; text: string; button: strin
 
 /** The Wishlist or Owned list: cards, a count and total, or a friendly empty message. */
 export default function SetList({ status, sort }: SetListProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { sets: allSets } = useSets();
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>(sort ?? 'added');
@@ -41,14 +45,23 @@ export default function SetList({ status, sort }: SetListProps) {
     if (sort && sort in SORT_LABELS) setSortKey(sort);
   }
 
+  const [theme, setTheme] = useState<string | null>(null);
+  const [isGrid, setIsGrid] = useState(false);
+
   const tabSets = allSets.filter((set) => set.status === status);
-  const sets = sortSets(searchSets(tabSets, query), sortKey);
+  const themes = [...new Set(tabSets.map((set) => set.theme))].sort((a, b) => a.localeCompare(b));
+  // A picked theme that no longer has sets here (e.g. its last set moved) falls back to All.
+  const activeTheme = theme && themes.includes(theme) ? theme : null;
+  const themeSets = activeTheme ? tabSets.filter((set) => set.theme === activeTheme) : tabSets;
+  const sets = sortSets(searchSets(themeSets, query), sortKey);
   const empty = EMPTY_TEXT[status];
   // Priority is hidden on owned sets, so don't offer it as a sort there.
   const sortKeys = (Object.keys(SORT_LABELS) as SortKey[]).filter((key) => status === 'wanted' || key !== 'priority');
 
   const totalPrice = sets.reduce((sum, set) => sum + set.price, 0);
-  const countText = query.trim() ? `${sets.length} of ${tabSets.length}` : `${sets.length}`;
+  const isFiltered = !!query.trim() || !!activeTheme;
+  const countText = isFiltered ? `${sets.length} of ${tabSets.length}` : `${sets.length}`;
+  const openSet = (id: string) => router.push({ pathname: '/set/[id]', params: { id } });
   const addSet = () => router.push({ pathname: '/set/new', params: { status } });
 
   return (
@@ -58,10 +71,18 @@ export default function SetList({ status, sort }: SetListProps) {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       data={sets}
+      // numColumns cannot change on a mounted FlatList, so a new key remounts it.
+      key={isGrid ? 'grid' : 'list'}
+      numColumns={isGrid ? 2 : 1}
+      columnWrapperStyle={isGrid ? styles.gridRow : undefined}
       keyExtractor={(set) => set.id}
-      renderItem={({ item }) => (
-        <SetCard set={item} onPress={() => router.push({ pathname: '/set/[id]', params: { id: item.id } })} />
-      )}
+      renderItem={({ item }) =>
+        isGrid ? (
+          <SetTile set={item} onPress={() => openSet(item.id)} />
+        ) : (
+          <SwipeableSetCard set={item} onPress={() => openSet(item.id)} />
+        )
+      }
       ListHeaderComponent={
         tabSets.length > 0 ? (
           <View>
@@ -78,26 +99,61 @@ export default function SetList({ status, sort }: SetListProps) {
                 clearButtonMode="while-editing"
               />
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortRow}>
-              <Text style={styles.sortLabel}>Sort:</Text>
-              {sortKeys.map((key) => {
-                const isSelected = key === sortKey;
-                return (
-                  <Pressable
-                    key={key}
-                    style={[styles.sortChip, isSelected && styles.sortChipSelected]}
-                    onPress={() => setSortKey(key)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isSelected }}
-                  >
-                    {isSelected && <Ionicons name="checkmark" size={13} color={Colors.backgroundCard} />}
-                    <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{SORT_LABELS[key]}</Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            {themes.length > 1 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortRow}>
+                <Text style={styles.sortLabel}>Theme:</Text>
+                {[null, ...themes].map((name) => {
+                  const isSelected = name === activeTheme;
+                  return (
+                    <Pressable
+                      key={name ?? 'all'}
+                      style={[styles.sortChip, isSelected && styles.sortChipSelected]}
+                      onPress={() => setTheme(name)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                    >
+                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.onAccent} />}
+                      <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{name ?? 'All'}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            )}
+            <View style={styles.sortLine}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.sortScroll}
+                contentContainerStyle={styles.sortRow}
+              >
+                <Text style={styles.sortLabel}>Sort:</Text>
+                {sortKeys.map((key) => {
+                  const isSelected = key === sortKey;
+                  return (
+                    <Pressable
+                      key={key}
+                      style={[styles.sortChip, isSelected && styles.sortChipSelected]}
+                      onPress={() => setSortKey(key)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                    >
+                      {isSelected && <Ionicons name="checkmark" size={13} color={Colors.onAccent} />}
+                      <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>{SORT_LABELS[key]}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <Pressable
+                style={styles.viewToggle}
+                onPress={() => setIsGrid((v) => !v)}
+                hitSlop={Spacing.sm}
+                accessibilityLabel={isGrid ? 'Show as list' : 'Show as grid'}
+              >
+                <Ionicons name={isGrid ? 'list' : 'grid'} size={20} color={Colors.accent} />
+              </Pressable>
+            </View>
             <Text style={styles.subtitle}>
-              {countText} {sets.length === 1 && !query.trim() ? 'set' : 'sets'} · €{totalPrice.toFixed(2)}
+              {countText} {sets.length === 1 && !isFiltered ? 'set' : 'sets'} · €{totalPrice.toFixed(2)}
             </Text>
           </View>
         ) : undefined
@@ -120,7 +176,7 @@ export default function SetList({ status, sort }: SetListProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -148,6 +204,21 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 2,
     fontSize: FontSize.md,
     color: Colors.textPrimary,
+  },
+  sortLine: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+  },
+  sortScroll: {
+    flex: 1,
+  },
+  viewToggle: {
+    paddingTop: Spacing.xs,
+  },
+  gridRow: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   sortRow: {
     alignItems: 'center',
@@ -178,7 +249,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
   },
   sortTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontWeight: '600',
   },
   noMatch: {

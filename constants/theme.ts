@@ -1,4 +1,4 @@
-export const Colors = {
+const LightColors = {
   // Backgrounds
   backgroundDark: '#F0F4FF',
   backgroundCard: '#FFFFFF',
@@ -40,9 +40,36 @@ export const Colors = {
   // Form errors
   error: '#DC2626',
 
+  // Text and icons on accent / coloured buttons (white in both modes)
+  onAccent: '#FFFFFF',
+  // Behind set pictures: stays white in dark mode, because product photos have white backgrounds
+  pictureBackground: '#FFFFFF',
+
   // Border / divider
   border: '#DDE3F0',
-} as const;
+};
+
+// Dark mode: same keys, darker surfaces and lighter text. Brick, priority and retiring colours stay the same.
+const DarkColors: Palette = {
+  ...LightColors,
+  backgroundDark: '#11131C',
+  backgroundCard: '#1C2030',
+  backgroundInput: '#232838',
+  textPrimary: '#EEF0F8',
+  textSecondary: '#A0A6B8',
+  textPrice: '#9FA8F0',
+  accent: '#7C8BE8',
+  retiringBackground: 'rgba(255, 107, 53, 0.18)',
+  error: '#F87171',
+  border: '#2E3447',
+};
+
+export type Palette = { [K in keyof typeof LightColors]: string };
+
+export type ColorScheme = 'light' | 'dark';
+
+/** Both palettes. Screens read the active one with useColors() / useThemedStyles(). */
+export const PALETTES: Record<ColorScheme, Palette> = { light: LightColors, dark: DarkColors };
 
 export const Spacing = {
   xs: 4,

@@ -1,4 +1,5 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { useThemedStyles } from '@/context/AppearanceContext';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { Image, ImageContentFit } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -12,6 +13,7 @@ type SetImageProps = {
 
 /** Set picture that fills its parent. Shows a LEGO brick placeholder when there is no picture or it fails to load. */
 export default function SetImage({ uri, contentFit = 'cover', compact = false }: SetImageProps) {
+  const styles = useThemedStyles(makeStyles);
   // Remember which URL failed, so a new URL (after an edit) gets a fresh try.
   const [failedUri, setFailedUri] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export default function SetImage({ uri, contentFit = 'cover', compact = false }:
 const BRICK_WIDTH = 72;
 const STUD_SIZE = 18;
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   fill: {
     ...StyleSheet.absoluteFill,
   },

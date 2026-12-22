@@ -1,6 +1,7 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import BrickCard from '@/components/BrickCard';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
 import { getRetirementStatus } from '@/lib/retirement';
 import { LegoSet } from '@/types/LegoSet';
@@ -24,20 +25,25 @@ type FactTileProps = {
   onPress?: () => void;
 };
 
-const FactTile = ({ label, value, detail, onPress }: FactTileProps) => (
-  <Pressable style={styles.fact} onPress={onPress} disabled={!onPress}>
-    <Text style={styles.factLabel}>{label}</Text>
-    <Text style={styles.factValue} numberOfLines={2}>
-      {value}
-    </Text>
-    {detail && <Text style={styles.factDetail}>{detail}</Text>}
-  </Pressable>
-);
+const FactTile = ({ label, value, detail, onPress }: FactTileProps) => {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <Pressable style={styles.fact} onPress={onPress} disabled={!onPress}>
+      <Text style={styles.factLabel}>{label}</Text>
+      <Text style={styles.factValue} numberOfLines={2}>
+        {value}
+      </Text>
+      {detail && <Text style={styles.factDetail}>{detail}</Text>}
+    </Pressable>
+  );
+};
 
 const openSet = (set?: LegoSet) =>
   set ? () => router.push({ pathname: '/set/[id]', params: { id: set.id } }) : undefined;
 
 export default function Home() {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { sets } = useSets();
 
   if (sets.length === 0) {
@@ -121,7 +127,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,

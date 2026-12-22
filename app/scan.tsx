@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import Button from '@/components/ui/Button';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { LookupError, SetLookup, lookupBarcode, lookupSet } from '@/lib/brickset';
 import { parseScannedCode } from '@/lib/scanCode';
 import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
@@ -8,6 +9,8 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 export default function Scan() {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [permission, requestPermission] = useCameraPermissions();
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -74,7 +77,7 @@ export default function Scan() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.textPrimary,
@@ -107,7 +110,7 @@ const styles = StyleSheet.create({
     right: Spacing.xl,
     height: 160,
     borderWidth: 3,
-    borderColor: Colors.backgroundCard,
+    borderColor: Colors.onAccent,
     borderRadius: Radius.lg,
   },
   panel: {

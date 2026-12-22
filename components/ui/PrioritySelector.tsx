@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import { PRIORITIES, PRIORITY_ORDER } from '@/constants/priority';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { Priority } from '@/types/LegoSet';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -10,6 +11,8 @@ type PrioritySelectorProps = {
 
 /** High / Medium / Low choice. Tap the picked one again to clear it. */
 export default function PrioritySelector({ value, onChange }: PrioritySelectorProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>
@@ -38,7 +41,7 @@ export default function PrioritySelector({ value, onChange }: PrioritySelectorPr
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },

@@ -43,6 +43,7 @@ app/
     index.tsx              — Home tab: brick cards (Wishlist, Owned, Retiring soon) + fun facts
     wishlist.tsx           — Wishlist tab (SetList status="wanted"; ?sort= from Home)
     owned.tsx              — Owned tab (SetList status="owned")
+  settings.tsx             — Settings modal (hamburger, top left): Appearance
   scan.tsx                 — Scan a Set modal: camera reads box barcode / QR, looks up, opens Add filled in
   set/
     new.tsx                — Add a Set modal, uses SetForm, closes on save; ?prefill= from the scanner
@@ -52,6 +53,8 @@ app/
 components/
   BrickCard.tsx            — Home card: LEGO-brick stripe, totals, up to 4 set pictures
   SetList.tsx              — list for one status: search, sort chips, cards, count + total, empty message
+  SetTile.tsx              — small grid card (brick top, picture, name, price)
+  SwipeableSetCard.tsx     — SetCard with swipe actions: Owned / Wishlist, Delete
   SetCard.tsx              — card: brick top (yellow Wishlist / blue Owned), whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
@@ -68,13 +71,15 @@ components/
 
 constants/priority.ts      — PRIORITIES: symbol, label, colour
 constants/stores.ts        — STORES chip list + STORE_SEARCH_URLS (search page per store)
-constants/theme.ts         — colour, spacing, radius, font size tokens
+constants/theme.ts         — light + dark palettes (PALETTES), spacing, radius, font size tokens
+context/AppearanceContext.tsx — Match device / Light / Dark (saved); useColors(), useThemedStyles()
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
 lib/brickset.ts            — lookupSet(number), lookupBarcode(code), getReviews(setId) via Brickset API v3
 lib/gemini.ts              — summarizeReviews() via Gemini generateContent
 lib/reviewSummary.ts       — getReviewSummary(): reviews → Gemini → text for Notes
 lib/retirement.ts          — getRetirementStatus(): soon = within RETIRING_SOON_DAYS (90)
 lib/scanCode.ts            — parseScannedCode(): barcode, set number in a QR, or unknown
+lib/shareWishlist.ts       — wishlist as text for the Share sheet
 lib/sortSets.ts            — searchSets(), sortSets(): Added / Price / Name / Retiring / Priority
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
@@ -161,3 +166,14 @@ error `#DC2626`. Priority tokens (High ♦ / Medium ■ / Low ○) are used by `
 - **Summarise reviews** button above Notes: summary from just the set number (1 getSets +
   1 getReviews call); adds below any Notes already there.
 - Never replaces Notes you typed. Status line shows above Notes.
+
+---
+
+## Styles and dark mode
+
+- Styles that use colours: `const makeStyles = (Colors: Palette) => StyleSheet.create({ ... });`
+  outside the component, then `const styles = useThemedStyles(makeStyles);` inside it.
+  Colours in JSX: `const Colors = useColors();`. Both come from `context/AppearanceContext.tsx`.
+- A mode switch repaints screens in place (no reload). Use `Colors.onAccent` for text on coloured buttons.
+- Settings → Appearance: Match device / Light / Dark, saved with `expo-sqlite/kv-store`.
+  Takes effect straight away.

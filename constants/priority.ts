@@ -1,5 +1,8 @@
-import { Colors } from '@/constants/theme';
+import { PALETTES } from '@/constants/theme';
 import { Priority } from '@/types/LegoSet';
+
+// Priority colours are the same in light and dark mode, so the light palette is used here.
+const Colors = PALETTES.light;
 
 /** Shape + label + colour for each priority, so it never relies on colour alone (colour-blind safe). */
 export const PRIORITIES: Record<Priority, { label: string; symbol: string; color: string }> = {

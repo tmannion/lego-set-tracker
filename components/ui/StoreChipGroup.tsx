@@ -1,4 +1,5 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -13,6 +14,8 @@ type StoreChipGroupProps = {
 
 /** Tappable store chips. Selected chips show a tick as well as colour (colour-blind safe). */
 export default function StoreChipGroup({ label, options, value, onChange, optional = false }: StoreChipGroupProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [isAddingOther, setIsAddingOther] = useState(false);
   const [otherText, setOtherText] = useState('');
 
@@ -46,7 +49,7 @@ export default function StoreChipGroup({ label, options, value, onChange, option
               accessibilityRole="checkbox"
               accessibilityState={{ checked: isSelected }}
             >
-              {isSelected && <Ionicons name="checkmark" size={14} color={Colors.backgroundCard} />}
+              {isSelected && <Ionicons name="checkmark" size={14} color={Colors.onAccent} />}
               <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>{store}</Text>
             </Pressable>
           );
@@ -75,7 +78,7 @@ export default function StoreChipGroup({ label, options, value, onChange, option
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   wrapper: {
     marginBottom: Spacing.md,
   },
@@ -118,7 +121,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
   },
   chipTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontWeight: '600',
   },
   otherInput: {

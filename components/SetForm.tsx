@@ -1,3 +1,4 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import Button from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
 import PrioritySelector from '@/components/ui/PrioritySelector';
@@ -5,7 +6,7 @@ import StoreChipGroup from '@/components/ui/StoreChipGroup';
 import TextField from '@/components/ui/TextField';
 import { STORES } from '@/constants/stores';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { LookupError, SetLookup, foundMessage, lookupSet } from '@/lib/brickset';
 import { getReviewSummary, getReviewSummaryForNumber } from '@/lib/reviewSummary';
 import { hasGeminiKey } from '@/lib/gemini';
@@ -24,6 +25,8 @@ type SetFormProps = {
 };
 
 export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_SET_FORM, initialMessage, initialLookup }: SetFormProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [values, setValues] = useState<SetFormValues>(initialValues);
   const [errors, setErrors] = useState<SetFormErrors>({});
   const [isLookingUp, setIsLookingUp] = useState(false);
@@ -121,7 +124,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}
               >
-                {isSelected && <Ionicons name="checkmark" size={16} color={Colors.backgroundCard} />}
+                {isSelected && <Ionicons name="checkmark" size={16} color={Colors.onAccent} />}
                 <Text style={[styles.statusText, isSelected && styles.statusTextSelected]}>
                   {status === 'wanted' ? 'Wishlist' : 'Owned'}
                 </Text>
@@ -154,7 +157,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
             accessibilityLabel="Look up set details"
           >
             {isLookingUp ? (
-              <ActivityIndicator color={Colors.backgroundCard} />
+              <ActivityIndicator color={Colors.onAccent} />
             ) : (
               <Text style={styles.lookupButtonText}>Look up</Text>
             )}
@@ -262,7 +265,7 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundDark,
@@ -299,7 +302,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   lookupButtonText: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
     fontSize: FontSize.md,
     fontWeight: 'bold',
   },
@@ -329,7 +332,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   statusTextSelected: {
-    color: Colors.backgroundCard,
+    color: Colors.onAccent,
   },
   summaryButton: {
     alignSelf: 'flex-start',

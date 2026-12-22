@@ -1,4 +1,5 @@
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import SetImage from '@/components/SetImage';
 import BrickStripe from '@/components/ui/BrickStripe';
@@ -12,6 +13,8 @@ type SetCardProps = {
 };
 
 export default function SetCard({ set, onPress }: SetCardProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { name, number, theme, price, pieceCount, imageUrl, retirementDate, priority, status } = set;
 
   return (
@@ -52,7 +55,7 @@ export default function SetCard({ set, onPress }: SetCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   cardContainer: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.lg,
@@ -69,7 +72,7 @@ const styles = StyleSheet.create({
   imageSection: {
     height: 180,
     padding: Spacing.sm,
-    backgroundColor: Colors.backgroundCard,
+    backgroundColor: Colors.pictureBackground,
   },
   badgeCorner: {
     position: 'absolute',

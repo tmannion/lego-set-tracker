@@ -1,5 +1,6 @@
+import { useColors, useThemedStyles } from '@/context/AppearanceContext';
 import BrickStripe from '@/components/ui/BrickStripe';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing, type Palette } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
@@ -23,6 +24,8 @@ const MAX_PICTURES = 4;
 
 /** Home screen card with a LEGO-brick stripe (studs on top) and a row of set pictures. */
 export default function BrickCard({ title, icon, color, studColor, summary, detail, sets, onPress }: BrickCardProps) {
+  const Colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const pictures = sets.filter((set) => set.imageUrl).slice(0, MAX_PICTURES);
 
   return (
@@ -52,7 +55,7 @@ export default function BrickCard({ title, icon, color, studColor, summary, deta
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (Colors: Palette) => StyleSheet.create({
   card: {
     backgroundColor: Colors.backgroundCard,
     borderRadius: Radius.lg,
@@ -102,7 +105,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.border,
-    backgroundColor: Colors.backgroundCard,
+    backgroundColor: Colors.pictureBackground,
     overflow: 'hidden',
   },
   pictureImage: {
