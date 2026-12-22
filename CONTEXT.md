@@ -24,7 +24,7 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit | Details screen → Edit → Save Changes |
-| Delete | Not built yet |
+| Delete | Details screen → Delete Set → confirm |
 | Card | Shows image, name, number, theme, price, pieces. Tap opens Set details |
 | Set details (`app/set/[id].tsx`) | All fields, including retire date, stores, notes |
 
@@ -46,12 +46,12 @@ components/
   SetForm.tsx              — the set form (Add now, Edit later)
   ui/
     TextField.tsx          — labelled TextInput with optional error text
-    Button.tsx             — reusable button
+    Button.tsx             — reusable button (primary / danger)
     DatePicker.tsx         — controlled date field with modal picker
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
-lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow()
+lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet(), updateSetRow(), deleteSetRow()
 lib/validateSet.ts         — form values, validation, form ↔ set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
 ```

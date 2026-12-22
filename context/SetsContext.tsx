@@ -1,4 +1,4 @@
-import { insertSet, loadSets, updateSetRow } from '@/lib/storage';
+import { deleteSetRow, insertSet, loadSets, updateSetRow } from '@/lib/storage';
 import { LegoSet, NewLegoSet } from '@/types/LegoSet';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useContext, useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ type SetsContextType = {
   sets: LegoSet[];
   addSet: (set: NewLegoSet) => Promise<void>;
   updateSet: (id: string, set: NewLegoSet) => Promise<void>;
+  deleteSet: (id: string) => Promise<void>;
 };
 
 const SetsContext = createContext<SetsContextType | null>(null);
@@ -34,8 +35,13 @@ export function SetsProvider({ children }: { children: React.ReactNode }) {
     setSets((prev) => prev.map((s) => (s.id === id ? saved : s)));
   };
 
+  const deleteSet = async (id: string) => {
+    await deleteSetRow(db, id);
+    setSets((prev) => prev.filter((s) => s.id !== id));
+  };
+
   return (
-    <SetsContext.Provider value={{ sets, addSet, updateSet }}>
+    <SetsContext.Provider value={{ sets, addSet, updateSet, deleteSet }}>
       {children}
     </SetsContext.Provider>
   );
