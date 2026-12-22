@@ -1,4 +1,5 @@
 import SetImage from '@/components/SetImage';
+import StoreLinks from '@/components/StoreLinks';
 import Button from '@/components/ui/Button';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSets } from '@/context/SetsContext';
@@ -123,6 +124,9 @@ export default function SetDetails() {
         <DetailRow label="Notes" value={set.note} isNotes />
       </View>
 
+      <Text style={styles.sectionTitle}>Shop</Text>
+      <StoreLinks setNumber={set.number} picked={set.stores} />
+
       <Button label="Delete Set" variant="danger" onPress={() => confirmDelete(set.id, set.name)} />
     </ScrollView>
   );
@@ -214,6 +218,13 @@ const styles = StyleSheet.create({
   rowValue: {
     color: Colors.textPrimary,
     fontSize: FontSize.md,
+  },
+  sectionTitle: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.md,
+    fontWeight: 'bold',
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
   bulletLabel: {
     fontWeight: 'bold',
