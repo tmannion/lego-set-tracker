@@ -1,6 +1,7 @@
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { LegoSet } from '@/types/LegoSet';
 import SetImage from '@/components/SetImage';
+import BrickStripe from '@/components/ui/BrickStripe';
 import PriorityBadge from '@/components/ui/PriorityBadge';
 import RetiringBadge from '@/components/ui/RetiringBadge';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +16,12 @@ export default function SetCard({ set, onPress }: SetCardProps) {
 
   return (
     <Pressable style={styles.cardContainer} onPress={onPress} disabled={!onPress}>
+      {/* LEGO-brick top: yellow for Wishlist, blue for Owned (same as the Home cards) */}
+      {status === 'owned' ? (
+        <BrickStripe color={Colors.brickBlue} studColor={Colors.brickBlueDark} />
+      ) : (
+        <BrickStripe color={Colors.brickYellow} studColor={Colors.brickYellowDark} />
+      )}
       {/* Picture — whole set shown (contain), not cropped */}
       <View style={styles.imageSection}>
         <View style={styles.imageInner}>

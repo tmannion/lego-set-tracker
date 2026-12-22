@@ -52,7 +52,7 @@ app/
 components/
   BrickCard.tsx            — Home card: LEGO-brick stripe, totals, up to 4 set pictures
   SetList.tsx              — list for one status: search, sort chips, cards, count + total, empty message
-  SetCard.tsx              — card: whole picture (contain), name/number/theme below, price, pieces
+  SetCard.tsx              — card: brick top (yellow Wishlist / blue Owned), whole picture (contain), name/number/theme below, price, pieces
   SetForm.tsx              — the set form (Add and Edit)
   SetImage.tsx             — set picture with brick placeholder (no image / load failed)
   StoreLinks.tsx           — Shop list on Set details: opens each store's search for the set
@@ -61,6 +61,7 @@ components/
     Button.tsx             — reusable button (primary / danger)
     DatePicker.tsx         — controlled date field with modal picker
     StoreChipGroup.tsx     — tappable store chips + "Other"
+    BrickStripe.tsx        — LEGO-brick top (studs + stripe), shared by BrickCard and SetCard
     RetiringBadge.tsx      — "Retiring soon" / "Retired" badge (icon + text)
     PriorityBadge.tsx      — ♦ High / ■ Medium / ○ Low badge
     PrioritySelector.tsx   — priority choice on the form (wishlist sets only)
