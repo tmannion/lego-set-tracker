@@ -20,7 +20,7 @@ Tasks: [GitHub Issues](https://github.com/tmannion/lego-set-tracker/issues).
 
 | Area | State |
 |------|-------|
-| Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header |
+| Wishlist (`app/(tabs)/index.tsx`) | `SetCard` list, set count and total €, **+** in header; empty-list message with an Add button |
 | Add a Set (`app/set/new.tsx`) | Modal form with inline validation; closes after save |
 | Storage | On the phone with `expo-sqlite` (`sets.db`); survives closing the app |
 | Edit / delete | Not built yet |
@@ -47,7 +47,6 @@ components/
 
 constants/theme.ts         — colour, spacing, radius, font size tokens
 context/SetsContext.tsx    — SetsProvider + useSets() hook, loads/saves via lib/storage
-data/dummy.ts              — DUMMY_SETS sample data (no longer used; removed in #19)
 lib/storage.ts             — SQLite table, migrate(), loadSets(), insertSet()
 lib/validateSet.ts         — form values, validation, form → set
 types/LegoSet.ts           — LegoSet / NewLegoSet types
