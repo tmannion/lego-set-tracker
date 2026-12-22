@@ -6,7 +6,7 @@ import { LookupError, foundMessage, lookupSet } from '@/lib/brickset';
 import { EMPTY_SET_FORM, SetFormErrors, SetFormValues, toNewSet, validateSet, withLookup } from '@/lib/validateSet';
 import { NewLegoSet } from '@/types/LegoSet';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type SetFormProps = {
   submitLabel: string;
@@ -51,114 +51,124 @@ export default function SetForm({ submitLabel, onSubmit, initialValues = EMPTY_S
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {/* Set Number + Look up: type a number, tap Look up, the rest fills in */}
-      <View style={styles.lookupRow}>
-        <View style={styles.rowHalf}>
-          <TextField
-            label="Set Number *"
-            placeholder="e.g. 10307"
-            value={values.number}
-            onChangeText={update('number')}
-            error={errors.number}
-            keyboardType="numeric"
-          />
+    // iOS: the ScrollView adds space for the keyboard and scrolls the focused field into view.
+    // Android: KeyboardAvoidingView shrinks the form above the keyboard instead.
+    <KeyboardAvoidingView style={styles.container} behavior="height" enabled={Platform.OS === 'android'}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
+      >
+        {/* Set Number + Look up: type a number, tap Look up, the rest fills in */}
+        <View style={styles.lookupRow}>
+          <View style={styles.rowHalf}>
+            <TextField
+              label="Set Number *"
+              placeholder="e.g. 10307"
+              value={values.number}
+              onChangeText={update('number')}
+              error={errors.number}
+              keyboardType="numeric"
+            />
+          </View>
+          <Pressable
+            style={[styles.lookupButton, isLookingUp && styles.lookupButtonBusy]}
+            onPress={handleLookup}
+            disabled={isLookingUp}
+            accessibilityLabel="Look up set details"
+          >
+            {isLookingUp ? (
+              <ActivityIndicator color={Colors.backgroundCard} />
+            ) : (
+              <Text style={styles.lookupButtonText}>Look up</Text>
+            )}
+          </Pressable>
         </View>
-        <Pressable
-          style={[styles.lookupButton, isLookingUp && styles.lookupButtonBusy]}
-          onPress={handleLookup}
-          disabled={isLookingUp}
-          accessibilityLabel="Look up set details"
-        >
-          {isLookingUp ? (
-            <ActivityIndicator color={Colors.backgroundCard} />
-          ) : (
-            <Text style={styles.lookupButtonText}>Look up</Text>
-          )}
-        </Pressable>
-      </View>
-      {lookupMessage && <Text style={styles.lookupMessage}>{lookupMessage}</Text>}
+        {lookupMessage && <Text style={styles.lookupMessage}>{lookupMessage}</Text>}
 
-      <TextField
-        label="Set Name *"
-        placeholder="e.g. Eiffel Tower"
-        value={values.name}
-        onChangeText={update('name')}
-        error={errors.name}
-      />
+        <TextField
+          label="Set Name *"
+          placeholder="e.g. Eiffel Tower"
+          value={values.name}
+          onChangeText={update('name')}
+          error={errors.name}
+        />
 
-      <View style={styles.row}>
-        <View style={styles.rowHalf}>
-          <TextField
-            label="Price (€) *"
-            placeholder="0.00"
-            value={values.price}
-            onChangeText={update('price')}
-            error={errors.price}
-            keyboardType="decimal-pad"
-          />
+        <View style={styles.row}>
+          <View style={styles.rowHalf}>
+            <TextField
+              label="Price (€) *"
+              placeholder="0.00"
+              value={values.price}
+              onChangeText={update('price')}
+              error={errors.price}
+              keyboardType="decimal-pad"
+            />
+          </View>
+          <View style={styles.rowSpacer} />
+          <View style={styles.rowHalf}>
+            <TextField
+              label="Piece Count *"
+              placeholder="e.g. 10001"
+              value={values.pieceCount}
+              onChangeText={update('pieceCount')}
+              error={errors.pieceCount}
+              keyboardType="numeric"
+            />
+          </View>
         </View>
-        <View style={styles.rowSpacer} />
-        <View style={styles.rowHalf}>
-          <TextField
-            label="Piece Count *"
-            placeholder="e.g. 10001"
-            value={values.pieceCount}
-            onChangeText={update('pieceCount')}
-            error={errors.pieceCount}
-            keyboardType="numeric"
-          />
+
+        <View style={styles.row}>
+          <View style={styles.rowHalf}>
+            <TextField
+              label="Theme *"
+              placeholder="e.g. Icons"
+              value={values.theme}
+              onChangeText={update('theme')}
+              error={errors.theme}
+            />
+          </View>
+          <View style={styles.rowSpacer} />
+          <View style={styles.rowHalf}>
+            <DatePicker
+              label="Retire Date"
+              value={values.retireDate}
+              onChange={update('retireDate')}
+              optional={true}
+            />
+          </View>
         </View>
-      </View>
 
-      <View style={styles.row}>
-        <View style={styles.rowHalf}>
-          <TextField
-            label="Theme *"
-            placeholder="e.g. Icons"
-            value={values.theme}
-            onChangeText={update('theme')}
-            error={errors.theme}
-          />
-        </View>
-        <View style={styles.rowSpacer} />
-        <View style={styles.rowHalf}>
-          <DatePicker
-            label="Retire Date"
-            value={values.retireDate}
-            onChange={update('retireDate')}
-            optional={true}
-          />
-        </View>
-      </View>
+        <TextField
+          label="Set Image Url"
+          placeholder="https://..."
+          value={values.imageUrl}
+          onChangeText={update('imageUrl')}
+          optional={true}
+        />
 
-      <TextField
-        label="Set Image Url"
-        placeholder="https://..."
-        value={values.imageUrl}
-        onChangeText={update('imageUrl')}
-        optional={true}
-      />
+        <TextField
+          label="Available Stores"
+          placeholder="e.g. Smyths"
+          value={values.stores}
+          onChangeText={update('stores')}
+          optional={true}
+        />
 
-      <TextField
-        label="Available Stores"
-        placeholder="e.g. Smyths"
-        value={values.stores}
-        onChangeText={update('stores')}
-        optional={true}
-      />
+        <TextField
+          label="Add Notes"
+          placeholder="Add notes about a set"
+          value={values.note}
+          onChangeText={update('note')}
+          optional={true}
+          lineNo={4}
+        />
 
-      <TextField
-        label="Add Notes"
-        placeholder="Add notes about a set"
-        value={values.note}
-        onChangeText={update('note')}
-        optional={true}
-        lineNo={4}
-      />
-
-      <Button label={submitLabel} onPress={handleSubmit} />
-    </ScrollView>
+        <Button label={submitLabel} onPress={handleSubmit} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
